@@ -23,6 +23,9 @@ app.use('/api/auth', authRouter);
 
 app.use('/api/attractions', require('./routes/attractionRoutes'));
 
+const adminRouter = require('./routes/admin');
+app.use('/api/admin', adminRouter);
+
 app.use((req, res) => {
   res.status(404).json({
     success: false,
