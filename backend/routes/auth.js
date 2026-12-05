@@ -2,6 +2,7 @@ const User = require('../models/User');
 const express = require('express');
 const router = express.Router();
 const bcrypt = require('bcryptjs');
+const jwt = require('jsonwebtoken');
 
 function sendError(res, status, code, message) {
   res.status(status);
@@ -119,6 +120,76 @@ async function registerUser(req, res, next) {
   } 
 }
 
+async function loginUser(req, res, next) { 
+  try {
+    if (!req.body) {
+      sendError(res, 400, 'VALIDATION_ERROR', 'Request body is required.');
+      return;
+    }
+    let email = req.body.email;
+    let password = req.body.password;
+
+    if (typeof email !== 'string') {
+      sendError(res, 400, 'VALIDATION_ERROR', 'Email is required');
+      return;
+    }
+    email = email.trim();
+    email = email.toLowerCase();
+    if (email.length === 0) {
+      sendError(res, 400, 'VALIDATION_ERROR', 'Email is required');
+      return;
+    }
+    if (typeof password !== 'string') {
+      sendError(res, 400, 'VALIDATION_ERROR', 'Password is required');
+      return;
+    }
+    if (password.length === 0) {
+      sendError(res, 400, 'VALIDATION_ERROR', 'Password is required');
+      return;
+    }
+
+    const user = await User.findOne({ email: email });
+    if (!user) {
+      sendError(res, 401, 'INVALID_CREDENTIALS', 'Invalid Email or Password');
+      return;
+    }
+  const isPasswordCorrect = await bcrypt.compare(
+      password, user.passwordHash);
+
+    if (!isPasswordCorrect) {
+      sendError(res, 401, 'INVALID_CREDENTIALS', 'Invalid Email or Password');
+      return;
+    }
+    if (user.status === 'suspended') { 
+      sendError(res, 403, 'ACCOUNT_SUSPENDED', 'This account is suspended');
+      return;
+    }
+    const token = jwt.sign(
+      { sub: user._id.toString() },
+      process.env.JWT_SECRET,
+      { expiresIn: '1h' }
+    );
+    
+    res.status(200);
+    res.json({
+      success: true,
+      data: {
+        token: token,
+        user: {
+          id: user._id.toString(),
+          name: user.name,
+          email: user.email,
+          role: user.role,
+        },
+      },
+    });
+  }
+  catch (error) { 
+    next(error);
+  }
+}
+
 router.post('/register', registerUser);
+router.post('/login',loginUser);
 
 module.exports = router;
