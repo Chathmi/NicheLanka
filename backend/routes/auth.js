@@ -3,6 +3,7 @@ const express = require('express');
 const router = express.Router();
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
+const { requireAuth, requireRole} = require('../middleware/auth');
 
 function sendError(res, status, code, message) {
   res.status(status);
@@ -189,7 +190,25 @@ async function loginUser(req, res, next) {
   }
 }
 
+async function getMe(req, res, next) { 
+  try {
+    res.status(200);
+    res.json({
+      success: true,
+      data: {
+        user: req.user,
+      },
+    });
+  }
+  catch (error) { 
+    next(error);
+  }
+}
+
 router.post('/register', registerUser);
-router.post('/login',loginUser);
+router.post('/login', loginUser);
+router.get('/me', requireAuth, getMe);
+
+
 
 module.exports = router;
