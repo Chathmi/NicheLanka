@@ -90,6 +90,7 @@ async function loadCurrentUser() {
     throw new Error('FORBIDDEN: This account does not have admin access.');
   }
   showAdminContent(user);
+  await loadUsers();
 }
 
 async function onLoginSubmit(event) {
@@ -166,6 +167,141 @@ function setupSectionNavigation() {
   }
 }
 
+const USER_ROLES = ['tourist', 'contributor', 'admin'];
+
+function createTextCell(text) {
+  const cell = document.createElement('td');
+  cell.textContent = text;
+  return cell;
+}
+
+function createRoleSelect(userId, currentRole) {
+  const select = document.createElement('select');
+  select.id = 'role-select-' + userId;
+  select.className = 'field-input compact-input';
+  select.setAttribute('aria-label', 'Role for user ' + userId);
+
+  let i;
+  for (i = 0; i < USER_ROLES.length; i++) {
+    const option = document.createElement('option');
+    option.value = USER_ROLES[i];
+    option.textContent = USER_ROLES[i];
+    if (USER_ROLES[i] === currentRole) {
+      option.selected = true;
+    }
+    select.appendChild(option);
+  }
+  return select;
+}
+
+function createSaveRoleButton(userId) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'small-button save-role-button';
+  button.textContent = 'Save role';
+  button.dataset.userId = userId;
+  button.addEventListener('click', onSaveRoleClick);
+  return button;
+}
+
+function renderUsers(users) {
+  const body = document.getElementById('users-table-body');
+  const count = document.getElementById('users-count');
+  body.textContent = '';
+  count.textContent = users.length + ' users';
+
+  if (users.length === 0) {
+    const row = document.createElement('tr');
+    const cell = createTextCell('No users match the filters.');
+    cell.colSpan = 5;
+    cell.className = 'empty-state';
+    row.appendChild(cell);
+    body.appendChild(row);
+    return;
+  }
+
+  let i;
+  for (i = 0; i < users.length; i++) {
+    const user = users[i];
+    const row = document.createElement('tr');
+    row.appendChild(createTextCell(user.name));
+    row.appendChild(createTextCell(user.email));
+
+    const roleCell = document.createElement('td');
+    roleCell.className = 'role-select-cell';
+    roleCell.appendChild(createRoleSelect(user.id, user.role));
+    row.appendChild(roleCell);
+
+    row.appendChild(createTextCell(user.status));
+
+    const actionCell = document.createElement('td');
+    actionCell.appendChild(createSaveRoleButton(user.id));
+    row.appendChild(actionCell);
+
+    body.appendChild(row);
+  }
+}
+
+function buildUsersQuery() {
+  const parts = [];
+  const q = document.getElementById('users-q').value.trim();
+  const role = document.getElementById('users-role').value;
+  const status = document.getElementById('users-status').value;
+
+  if (q.length > 0) {
+    parts.push('q=' + encodeURIComponent(q));
+  }
+  if (role.length > 0) {
+    parts.push('role=' + encodeURIComponent(role));
+  }
+  if (status.length > 0) {
+    parts.push('status=' + encodeURIComponent(status));
+  }
+  if (parts.length === 0) {
+    return '';
+  }
+  return '?' + parts.join('&');
+}
+
+async function loadUsers() {
+  try {
+    const data = await apiRequest('/api/admin/users' + buildUsersQuery());
+    renderUsers(data.users);
+  }
+  catch (error) {
+    showStatus(error.message, 'error');
+  }
+}
+
+async function saveUserRole(userId, role) {
+  try {
+    const data = await apiRequest('/api/admin/users/' + encodeURIComponent(userId) + '/role', {
+      method: 'PATCH',
+      body: { role: role }
+    });
+    showStatus('Role updated to ' + data.user.role + ' for ' + data.user.name + '.', 'success');
+    await loadUsers();
+  }
+  catch (error) {
+    showStatus(error.message, 'error');
+  }
+}
+
+function onSaveRoleClick() {
+  const userId = this.dataset.userId;
+  const select = document.getElementById('role-select-' + userId);
+  saveUserRole(userId, select.value);
+}
+
+function onUsersFilterSubmit(event) {
+  event.preventDefault();
+  loadUsers();
+}
+
+function setupUsersSection() {
+  document.getElementById('users-filter-form').addEventListener('submit', onUsersFilterSubmit);
+}
+
 async function startApp() {
   const token = getToken();
   if (!token) {
@@ -185,4 +321,5 @@ async function startApp() {
 setupLoginForm();
 setupSignOutButton();
 setupSectionNavigation();
+setupUsersSection();
 startApp();
