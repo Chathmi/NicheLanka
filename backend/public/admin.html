@@ -15,6 +15,10 @@
       </div>
       <div class="topbar-right">
         <span id="session-info" class="topbar-tag hidden"></span>
+        <div class="text-size-control">
+          <button id="text-decrease-button" type="button" class="text-size-button" aria-label="Decrease text size. Current size 100%.">A−</button>
+          <button id="text-increase-button" type="button" class="text-size-button" aria-label="Increase text size. Current size 100%.">A+</button>
+        </div>
         <button id="sign-out-button" type="button" class="sign-out-button hidden">Sign out</button>
       </div>
     </div>
@@ -186,7 +190,7 @@
         <div class="card">
           <div class="card-header">
             <h2 class="card-title">Audit logs</h2>
-            <span id="audit-logs-count" class="badge">0 logs · read-only</span>
+            <span id="audit-logs-count" class="badge badge-readonly">0 logs · read-only</span>
           </div>
           <form id="audit-logs-filter-form" class="filter-bar">
             <input id="audit-logs-action" class="field-input compact-input" type="search" placeholder="Exact action, e.g. user.role_changed">

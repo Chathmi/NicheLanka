@@ -1,4 +1,54 @@
 const TOKEN_KEY = 'nl_admin_token';
+const TEXT_SCALE_KEY = 'nl_admin_text_scale';
+const TEXT_SCALES = ['1', '1.125', '1.25'];
+const TEXT_SCALE_LABELS = ['100%', '112.5%', '125%'];
+
+function getTextScaleIndex() {
+  const saved = localStorage.getItem(TEXT_SCALE_KEY);
+  let i;
+  for (i = 0; i < TEXT_SCALES.length; i++) {
+    if (saved === TEXT_SCALES[i]) {
+      return i;
+    }
+  }
+  return 0;
+}
+
+function applyTextScale(index) {
+  const scale = TEXT_SCALES[index];
+  const label = TEXT_SCALE_LABELS[index];
+  const decreaseButton = document.getElementById('text-decrease-button');
+  const increaseButton = document.getElementById('text-increase-button');
+
+  document.documentElement.dataset.textScale = scale;
+  decreaseButton.disabled = index === 0;
+  increaseButton.disabled = index === TEXT_SCALES.length - 1;
+  decreaseButton.setAttribute('aria-label', 'Decrease text size. Current size ' + label + '.');
+  increaseButton.setAttribute('aria-label', 'Increase text size. Current size ' + label + '.');
+  localStorage.setItem(TEXT_SCALE_KEY, scale);
+}
+
+function onTextDecreaseClick() {
+  let index = getTextScaleIndex();
+  if (index > 0) {
+    index = index - 1;
+    applyTextScale(index);
+  }
+}
+
+function onTextIncreaseClick() {
+  let index = getTextScaleIndex();
+  if (index < TEXT_SCALES.length - 1) {
+    index = index + 1;
+    applyTextScale(index);
+  }
+}
+
+function setupTextSizeButtons() {
+  document.getElementById('text-decrease-button').addEventListener('click', onTextDecreaseClick);
+  document.getElementById('text-increase-button').addEventListener('click', onTextIncreaseClick);
+  applyTextScale(getTextScaleIndex());
+}
 
 function getToken() {
   return localStorage.getItem(TOKEN_KEY);
@@ -692,6 +742,7 @@ async function startApp() {
   }
 }
 
+setupTextSizeButtons();
 setupLoginForm();
 setupSignOutButton();
 setupSectionNavigation();
