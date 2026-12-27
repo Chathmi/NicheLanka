@@ -13,87 +13,110 @@
         <span class="brand-mark" aria-hidden="true">N</span>
         <span class="brand-name">NicheLanka</span>
       </div>
-      <span class="topbar-tag">Admin console · static shell</span>
+      <div class="topbar-right">
+        <span id="session-info" class="topbar-tag hidden"></span>
+        <button id="sign-out-button" type="button" class="sign-out-button hidden">Sign out</button>
+      </div>
     </div>
   </header>
 
-  <nav class="section-nav" aria-label="Admin sections">
-    <button type="button" class="nav-button active" data-section="contributions">Contributions</button>
-    <button type="button" class="nav-button" data-section="users">Users</button>
-    <button type="button" class="nav-button" data-section="inquiries">Inquiries</button>
-    <button type="button" class="nav-button" data-section="audit-logs">Audit logs</button>
-  </nav>
+  <div id="status-banner" class="status-banner hidden" role="status"></div>
 
-  <main class="page">
-    <div class="admin-banner">
-      <div>
-        <h1 class="banner-title">Admin &amp; moderation</h1>
-        <p class="banner-subtitle">Review community spots and approve verified local knowledge.</p>
-      </div>
-      <div class="session-box">
-        <span class="session-label">Active session</span>
-        <span class="session-value">Chief moderator · Demo</span>
-      </div>
+  <section id="login-panel" class="login-panel">
+    <div class="login-card">
+      <h1 class="login-title">Admin sign in</h1>
+      <p class="login-subtitle">Sign in with an admin account to use the moderation console.</p>
+      <form id="login-form">
+        <label class="field-label" for="login-email">Email</label>
+        <input id="login-email" class="field-input" type="email" name="email" autocomplete="username" required>
+
+        <label class="field-label" for="login-password">Password</label>
+        <input id="login-password" class="field-input" type="password" name="password" autocomplete="current-password" required>
+
+        <button id="login-button" type="submit" class="primary-button">Sign in</button>
+      </form>
     </div>
+  </section>
 
-    <section id="section-contributions" class="admin-section">
-      <div class="card">
-        <div class="card-header">
-          <h2 class="card-title">Community queue</h2>
-          <span class="badge badge-pending">0 pending</span>
+  <div id="admin-content" class="hidden">
+    <nav class="section-nav" aria-label="Admin sections">
+      <button type="button" class="nav-button active" data-section="contributions">Contributions</button>
+      <button type="button" class="nav-button" data-section="users">Users</button>
+      <button type="button" class="nav-button" data-section="inquiries">Inquiries</button>
+      <button type="button" class="nav-button" data-section="audit-logs">Audit logs</button>
+    </nav>
+
+    <main class="page">
+      <div class="admin-banner">
+        <div>
+          <h1 class="banner-title">Admin &amp; moderation</h1>
+          <p class="banner-subtitle">Review community spots and approve verified local knowledge.</p>
         </div>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Spot title</th>
-                <th>Category</th>
-                <th>Province</th>
-                <th>Submitted by</th>
-                <th>Status</th>
-                <th>Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td colspan="6" class="empty-state">No community submissions to review. Submit a gem to test this flow.</td>
-              </tr>
-            </tbody>
-          </table>
+        <div class="session-box">
+          <span class="session-label">Active session</span>
+          <span id="session-name" class="session-value">Demo</span>
         </div>
       </div>
-    </section>
 
-    <section id="section-users" class="admin-section hidden">
-      <div class="card">
-        <div class="card-header">
-          <h2 class="card-title">Users</h2>
-          <span class="badge">0 users</span>
+      <section id="section-contributions" class="admin-section">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Community queue</h2>
+            <span class="badge badge-pending">0 pending</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Spot title</th>
+                  <th>Category</th>
+                  <th>Province</th>
+                  <th>Submitted by</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td colspan="6" class="empty-state">No community submissions to review. Submit a gem to test this flow.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
         </div>
-        <p class="empty-state">User list will appear here when the GUI is wired to the API.</p>
-      </div>
-    </section>
+      </section>
 
-    <section id="section-inquiries" class="admin-section hidden">
-      <div class="card">
-        <div class="card-header">
-          <h2 class="card-title">Inquiries</h2>
-          <span class="badge">0 inquiries</span>
+      <section id="section-users" class="admin-section hidden">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Users</h2>
+            <span class="badge">0 users</span>
+          </div>
+          <p class="empty-state">User list will appear here when the GUI is wired to the API.</p>
         </div>
-        <p class="empty-state">Inquiry list and reply form will appear here when the GUI is wired to the API.</p>
-      </div>
-    </section>
+      </section>
 
-    <section id="section-audit-logs" class="admin-section hidden">
-      <div class="card">
-        <div class="card-header">
-          <h2 class="card-title">Audit logs</h2>
-          <span class="badge">0 logs</span>
+      <section id="section-inquiries" class="admin-section hidden">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Inquiries</h2>
+            <span class="badge">0 inquiries</span>
+          </div>
+          <p class="empty-state">Inquiry list and reply form will appear here when the GUI is wired to the API.</p>
         </div>
-        <p class="empty-state">Read-only audit history will appear here when the GUI is wired to the API.</p>
-      </div>
-    </section>
-  </main>
+      </section>
+
+      <section id="section-audit-logs" class="admin-section hidden">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Audit logs</h2>
+            <span class="badge">0 logs</span>
+          </div>
+          <p class="empty-state">Read-only audit history will appear here when the GUI is wired to the API.</p>
+        </div>
+      </section>
+    </main>
+  </div>
 
   <script src="/admin.js"></script>
 </body>
