@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NicheLanka — Admin</title>
+  <link rel="stylesheet" href="/admin.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">N</span>
+        <span class="brand-name">NicheLanka</span>
+      </div>
+      <span class="topbar-tag">Admin console · static shell</span>
+    </div>
+  </header>
+
+  <nav class="section-nav" aria-label="Admin sections">
+    <button type="button" class="nav-button active" data-section="contributions">Contributions</button>
+    <button type="button" class="nav-button" data-section="users">Users</button>
+    <button type="button" class="nav-button" data-section="inquiries">Inquiries</button>
+    <button type="button" class="nav-button" data-section="audit-logs">Audit logs</button>
+  </nav>
+
+  <main class="page">
+    <div class="admin-banner">
+      <div>
+        <h1 class="banner-title">Admin &amp; moderation</h1>
+        <p class="banner-subtitle">Review community spots and approve verified local knowledge.</p>
+      </div>
+      <div class="session-box">
+        <span class="session-label">Active session</span>
+        <span class="session-value">Chief moderator · Demo</span>
+      </div>
+    </div>
+
+    <section id="section-contributions" class="admin-section">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Community queue</h2>
+          <span class="badge badge-pending">0 pending</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Spot title</th>
+                <th>Category</th>
+                <th>Province</th>
+                <th>Submitted by</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td colspan="6" class="empty-state">No community submissions to review. Submit a gem to test this flow.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="section-users" class="admin-section hidden">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Users</h2>
+          <span class="badge">0 users</span>
+        </div>
+        <p class="empty-state">User list will appear here when the GUI is wired to the API.</p>
+      </div>
+    </section>
+
+    <section id="section-inquiries" class="admin-section hidden">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Inquiries</h2>
+          <span class="badge">0 inquiries</span>
+        </div>
+        <p class="empty-state">Inquiry list and reply form will appear here when the GUI is wired to the API.</p>
+      </div>
+    </section>
+
+    <section id="section-audit-logs" class="admin-section hidden">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Audit logs</h2>
+          <span class="badge">0 logs</span>
+        </div>
+        <p class="empty-state">Read-only audit history will appear here when the GUI is wired to the API.</p>
+      </div>
+    </section>
+  </main>
+
+  <script src="/admin.js"></script>
+</body>
+</html>
