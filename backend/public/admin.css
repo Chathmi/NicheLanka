@@ -1,0 +1,368 @@
+@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap");
+
+:root {
+  --font-sans: "DM Sans", sans-serif;
+  --font-display: "Manrope", sans-serif;
+  --forest: #0d5b45;
+  --charcoal: #1c2925;
+  --sand: #e8cf9e;
+  --emerald: #059669;
+  --gold: #d79a2b;
+  --indigo-950: #1e1b4b;
+  --indigo-900: #312e81;
+  --indigo-700: #4338ca;
+  --indigo-300: #a5b4fc;
+  --indigo-200: #c7d2fe;
+  --slate-100: #f1f5f9;
+  --page-bg: #f8fafc;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  background: var(--page-bg);
+  color: var(--charcoal);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  -webkit-font-smoothing: antialiased;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+button {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 3px solid var(--emerald);
+  outline-offset: 3px;
+}
+
+.hidden {
+  display: none;
+}
+
+.topbar {
+  background: var(--charcoal);
+  color: #ffffff;
+}
+
+.topbar-inner {
+  max-width: 80rem;
+  margin: 0 auto;
+  padding: 18px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand-mark {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  background: var(--emerald);
+  font-family: var(--font-display);
+  font-weight: 800;
+}
+
+.brand-name {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.topbar-tag {
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 12px;
+}
+
+.section-nav {
+  max-width: 80rem;
+  margin: 0 auto;
+  padding: 16px 24px 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.nav-button {
+  border: 1px solid rgba(28, 41, 37, 0.12);
+  border-radius: 12px;
+  background: #ffffff;
+  color: var(--charcoal);
+  padding: 10px 16px;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.nav-button.active {
+  border-color: var(--emerald);
+  background: var(--emerald);
+  color: #ffffff;
+}
+
+.page {
+  max-width: 80rem;
+  margin: 0 auto;
+  padding: 24px 24px 64px;
+}
+
+.admin-banner {
+  border-radius: 24px;
+  background: var(--indigo-950);
+  color: #ffffff;
+  padding: 28px;
+  box-shadow: 0 10px 25px rgba(30, 27, 75, 0.18);
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  justify-content: space-between;
+}
+
+.banner-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 700;
+}
+
+.banner-title::before {
+  content: "\26E8";
+  color: var(--sand);
+  margin-right: 10px;
+}
+
+.banner-subtitle {
+  margin: 8px 0 0;
+  font-size: 14px;
+  color: var(--indigo-200);
+}
+
+.session-box {
+  align-self: flex-start;
+  border: 1px solid var(--indigo-700);
+  border-radius: 16px;
+  background: var(--indigo-900);
+  padding: 12px 20px;
+  min-width: 200px;
+}
+
+.session-label {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--indigo-300);
+}
+
+.session-value {
+  display: block;
+  margin-top: 4px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.card {
+  margin-top: 32px;
+  overflow: hidden;
+  border: 1px solid rgba(28, 41, 37, 0.1);
+  border-radius: 24px;
+  background: #ffffff;
+  box-shadow: 0 1px 3px rgba(28, 41, 37, 0.06);
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 24px;
+  border-bottom: 1px solid rgba(28, 41, 37, 0.1);
+}
+
+.card-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.badge {
+  display: inline-block;
+  border-radius: 999px;
+  padding: 4px 12px;
+  background: var(--slate-100);
+  color: rgba(28, 41, 37, 0.6);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.badge-pending {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  min-width: 800px;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 14px;
+}
+
+thead {
+  background: var(--slate-100);
+  color: rgba(28, 41, 37, 0.5);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+th,
+td {
+  padding: 16px 20px;
+}
+
+tbody td {
+  border-top: 1px solid rgba(28, 41, 37, 0.1);
+}
+
+.empty-state {
+  padding: 48px 20px;
+  text-align: center;
+  color: rgba(28, 41, 37, 0.45);
+}
+
+@media (min-width: 640px) {
+  .admin-banner {
+    flex-direction: row;
+    align-items: center;
+  }
+}
+
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.sign-out-button {
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 10px;
+  background: transparent;
+  color: #ffffff;
+  padding: 8px 14px;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.sign-out-button:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.status-banner {
+  max-width: 80rem;
+  margin: 20px auto 0;
+  padding: 12px 18px;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.status-error {
+  border: 1px solid #fecdd3;
+  background: #fff1f2;
+  color: #9f1239;
+}
+
+.status-success {
+  border: 1px solid #a7f3d0;
+  background: #ecfdf5;
+  color: #065f46;
+}
+
+.login-panel {
+  max-width: 80rem;
+  margin: 0 auto;
+  padding: 48px 24px;
+}
+
+.login-card {
+  max-width: 420px;
+  margin: 0 auto;
+  padding: 32px;
+  border: 1px solid rgba(28, 41, 37, 0.1);
+  border-radius: 24px;
+  background: #ffffff;
+  box-shadow: 0 1px 3px rgba(28, 41, 37, 0.06);
+}
+
+.login-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.login-subtitle {
+  margin: 8px 0 24px;
+  font-size: 13px;
+  color: rgba(28, 41, 37, 0.6);
+}
+
+.field-label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.field-input {
+  width: 100%;
+  margin-bottom: 16px;
+  padding: 12px 14px;
+  border: 1px solid rgba(28, 41, 37, 0.15);
+  border-radius: 12px;
+  background: #ffffff;
+  color: var(--charcoal);
+  font-family: var(--font-sans);
+  font-size: 14px;
+}
+
+.field-input:focus {
+  border-color: var(--emerald);
+}
+
+.primary-button {
+  width: 100%;
+  padding: 12px 16px;
+  border: none;
+  border-radius: 12px;
+  background: var(--emerald);
+  color: #ffffff;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.primary-button:hover {
+  background: var(--forest);
+}

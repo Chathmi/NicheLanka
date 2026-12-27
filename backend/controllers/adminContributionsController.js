@@ -1,0 +1,119 @@
+const mongoose = require('mongoose');
+const Contribution = require('../models/Contribution');
+const { writeAuditLog } = require('../utils/auditLog');
+const { sendError } = require('../utils/sendError');
+
+const CONTRIBUTION_STATUSES = [
+  'draft', 'submitted', 'under_review', 'approved', 'rejected',
+];
+
+async function listContributions(req, res, next) {
+  try {
+    let filter = {};
+    if (req.query.status) {
+      filter.status = req.query.status;
+    }
+    if (req.query.type) {
+      filter.type = req.query.type;
+    }
+
+    const contributions = await Contribution.find(filter).sort({ createdAt: -1 });
+    const safeContributions = contributions.map(function (contribution) {
+      return {
+        id: contribution._id.toString(),
+        user: contribution.user.toString(),
+        type: contribution.type,
+        status: contribution.status,
+        payload: contribution.payload,
+        moderatorNote: contribution.moderatorNote,
+        createdAt: contribution.createdAt,
+        updatedAt: contribution.updatedAt,
+      };
+    });
+
+    res.status(200);
+    res.json({
+      success: true,
+      data: {
+        contributions: safeContributions,
+      },
+    });
+  }
+  catch (error) {
+    next(error);
+  }
+}
+
+async function updateContribution(req, res, next) {
+  try {
+    const id = req.params.id;
+    if (!mongoose.isValidObjectId(id)) {
+      sendError(res, 400, 'INVALID_ID', 'Invalid contribution id.');
+      return;
+    }
+    if (!req.body) {
+      sendError(res, 400, 'VALIDATION_ERROR', 'Request body is required.');
+      return;
+    }
+    const status = req.body.status;
+    if (!CONTRIBUTION_STATUSES.includes(status)) {
+      sendError(res, 400, 'VALIDATION_ERROR', 'Status must be draft, submitted, under_review, approved, or rejected.');
+      return;
+    }
+
+    let moderatorNote = req.body.moderatorNote;
+    if (moderatorNote !== undefined && typeof moderatorNote !== 'string') {
+      sendError(res, 400, 'VALIDATION_ERROR', 'Moderator note must be string.');
+      return;
+    }
+
+    const contribution = await Contribution.findById(id);
+    if (!contribution) {
+      sendError(res, 404, 'CONTRIBUTION_NOT_FOUND', 'Contribution not found.');
+      return;
+    }
+
+    const previousStatus = contribution.status;
+    contribution.status = status;
+    if (moderatorNote !== undefined) {
+      contribution.moderatorNote = moderatorNote;
+    }
+    await contribution.save();
+
+    let action = 'contribution.status_changed';
+    if (status === 'approved') {
+      action = 'contribution.approved';
+    }
+    if (status === 'rejected') {
+      action = 'contribution.rejected';
+    }
+    await writeAuditLog(req, action, 'Contribution', contribution._id, {
+      status: status,
+      previousStatus: previousStatus,
+    });
+
+    const safeContribution = {
+      id: contribution._id.toString(),
+      user: contribution.user.toString(),
+      type: contribution.type,
+      status: contribution.status,
+      payload: contribution.payload,
+      moderatorNote: contribution.moderatorNote,
+      createdAt: contribution.createdAt,
+      updatedAt: contribution.updatedAt,
+    };
+
+    res.status(200);
+    res.json({
+      success: true,
+      data: {
+        contribution: safeContribution,
+      },
+    });
+  }
+  catch (error) {
+    next(error);
+  }
+}
+
+module.exports = { listContributions, updateContribution };
