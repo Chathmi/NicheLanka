@@ -93,6 +93,7 @@ async function loadCurrentUser() {
   await loadUsers();
   await loadContributions();
   await loadInquiries();
+  await loadAuditLogs();
 }
 
 async function onLoginSubmit(event) {
@@ -586,6 +587,95 @@ function setupInquiriesSection() {
   document.getElementById('inquiries-filter-form').addEventListener('submit', onInquiriesFilterSubmit);
 }
 
+function formatTimestamp(value) {
+  if (!value) {
+    return '—';
+  }
+  const date = new Date(value);
+  return date.toLocaleString();
+}
+
+function renderAuditLogs(logs) {
+  const body = document.getElementById('audit-logs-table-body');
+  const count = document.getElementById('audit-logs-count');
+  body.textContent = '';
+  count.textContent = logs.length + ' logs · read-only';
+
+  if (logs.length === 0) {
+    const row = document.createElement('tr');
+    const cell = createTextCell('No audit logs match the filters.');
+    cell.colSpan = 6;
+    cell.className = 'empty-state';
+    row.appendChild(cell);
+    body.appendChild(row);
+    return;
+  }
+
+  let i;
+  for (i = 0; i < logs.length; i++) {
+    const log = logs[i];
+    const row = document.createElement('tr');
+    row.appendChild(createTextCell(formatTimestamp(log.createdAt)));
+    row.appendChild(createTextCell(log.actorName));
+
+    const actionCell = createTextCell(log.action);
+    actionCell.className = 'action-cell';
+    row.appendChild(actionCell);
+
+    row.appendChild(createTextCell(log.entityType));
+
+    const idCell = createTextCell(log.entityId);
+    idCell.className = 'mono-cell';
+    row.appendChild(idCell);
+
+    let metadataText = '{}';
+    if (log.metadata) {
+      metadataText = JSON.stringify(log.metadata);
+    }
+    const metadataCell = createTextCell(metadataText);
+    metadataCell.className = 'message-cell';
+    row.appendChild(metadataCell);
+
+    body.appendChild(row);
+  }
+}
+
+function buildAuditLogsQuery() {
+  const parts = [];
+  const action = document.getElementById('audit-logs-action').value.trim();
+  const entityType = document.getElementById('audit-logs-entity-type').value;
+
+  if (action.length > 0) {
+    parts.push('action=' + encodeURIComponent(action));
+  }
+  if (entityType.length > 0) {
+    parts.push('entityType=' + encodeURIComponent(entityType));
+  }
+  if (parts.length === 0) {
+    return '';
+  }
+  return '?' + parts.join('&');
+}
+
+async function loadAuditLogs() {
+  try {
+    const data = await apiRequest('/api/admin/audit-logs' + buildAuditLogsQuery());
+    renderAuditLogs(data.logs);
+  }
+  catch (error) {
+    showStatus(error.message, 'error');
+  }
+}
+
+function onAuditLogsFilterSubmit(event) {
+  event.preventDefault();
+  loadAuditLogs();
+}
+
+function setupAuditLogsSection() {
+  document.getElementById('audit-logs-filter-form').addEventListener('submit', onAuditLogsFilterSubmit);
+}
+
 async function startApp() {
   const token = getToken();
   if (!token) {
@@ -608,4 +698,5 @@ setupSectionNavigation();
 setupUsersSection();
 setupContributionsSection();
 setupInquiriesSection();
+setupAuditLogsSection();
 startApp();

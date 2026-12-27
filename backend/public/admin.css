@@ -448,3 +448,12 @@ tbody td {
   max-width: 280px;
   white-space: pre-wrap;
 }
+
+.action-cell {
+  font-weight: 600;
+}
+
+.mono-cell {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+}

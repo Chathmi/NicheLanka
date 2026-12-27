@@ -186,9 +186,39 @@
         <div class="card">
           <div class="card-header">
             <h2 class="card-title">Audit logs</h2>
-            <span class="badge">0 logs</span>
+            <span id="audit-logs-count" class="badge">0 logs · read-only</span>
           </div>
-          <p class="empty-state">Read-only audit history will appear here when the GUI is wired to the API.</p>
+          <form id="audit-logs-filter-form" class="filter-bar">
+            <input id="audit-logs-action" class="field-input compact-input" type="search" placeholder="Exact action, e.g. user.role_changed">
+            <select id="audit-logs-entity-type" class="field-input compact-input" aria-label="Filter by entity type">
+              <option value="">All entity types</option>
+              <option value="Attraction">Attraction</option>
+              <option value="Contribution">Contribution</option>
+              <option value="Inquiry">Inquiry</option>
+              <option value="Review">Review</option>
+              <option value="User">User</option>
+            </select>
+            <button type="submit" class="small-button">Apply filters</button>
+          </form>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>When</th>
+                  <th>Actor</th>
+                  <th>Action</th>
+                  <th>Entity</th>
+                  <th>Entity ID</th>
+                  <th>Metadata</th>
+                </tr>
+              </thead>
+              <tbody id="audit-logs-table-body">
+                <tr>
+                  <td colspan="6" class="empty-state">Loading audit logs…</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
         </div>
       </section>
     </main>
