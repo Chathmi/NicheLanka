@@ -62,23 +62,39 @@
         <div class="card">
           <div class="card-header">
             <h2 class="card-title">Community queue</h2>
-            <span class="badge badge-pending">0 pending</span>
+            <span id="contributions-count" class="badge">0 contributions</span>
           </div>
+          <form id="contributions-filter-form" class="filter-bar">
+            <select id="contributions-status" class="field-input compact-input" aria-label="Filter by status">
+              <option value="">All statuses</option>
+              <option value="draft">draft</option>
+              <option value="submitted">submitted</option>
+              <option value="under_review">under_review</option>
+              <option value="approved">approved</option>
+              <option value="rejected">rejected</option>
+            </select>
+            <select id="contributions-type" class="field-input compact-input" aria-label="Filter by type">
+              <option value="">All types</option>
+              <option value="attraction">attraction</option>
+              <option value="service">service</option>
+            </select>
+            <button type="submit" class="small-button">Apply filters</button>
+          </form>
           <div class="table-wrap">
             <table>
               <thead>
                 <tr>
                   <th>Spot title</th>
                   <th>Category</th>
-                  <th>Province</th>
+                  <th>Province / Town</th>
                   <th>Submitted by</th>
                   <th>Status</th>
                   <th>Actions</th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody id="contributions-table-body">
                 <tr>
-                  <td colspan="6" class="empty-state">No community submissions to review. Submit a gem to test this flow.</td>
+                  <td colspan="6" class="empty-state">Loading contributions…</td>
                 </tr>
               </tbody>
             </table>
@@ -132,9 +148,37 @@
         <div class="card">
           <div class="card-header">
             <h2 class="card-title">Inquiries</h2>
-            <span class="badge">0 inquiries</span>
+            <span id="inquiries-count" class="badge">0 inquiries</span>
           </div>
-          <p class="empty-state">Inquiry list and reply form will appear here when the GUI is wired to the API.</p>
+          <form id="inquiries-filter-form" class="filter-bar">
+            <select id="inquiries-status" class="field-input compact-input" aria-label="Filter by status">
+              <option value="">All statuses</option>
+              <option value="new">new</option>
+              <option value="read">read</option>
+              <option value="replied">replied</option>
+              <option value="closed">closed</option>
+            </select>
+            <button type="submit" class="small-button">Apply filters</button>
+          </form>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Email</th>
+                  <th>Subject</th>
+                  <th>Message</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="inquiries-table-body">
+                <tr>
+                  <td colspan="6" class="empty-state">Loading inquiries…</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
         </div>
       </section>
 

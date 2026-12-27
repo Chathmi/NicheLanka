@@ -402,3 +402,49 @@ tbody td {
 .role-select-cell {
   padding: 12px 20px;
 }
+
+.status-text {
+  font-weight: 600;
+}
+
+.status-active,
+.status-approved,
+.status-replied {
+  color: var(--emerald);
+}
+
+.status-suspended,
+.status-submitted,
+.status-under_review,
+.status-read {
+  color: #b45309;
+}
+
+.status-rejected {
+  color: #e11d48;
+}
+
+.status-new {
+  color: #2563eb;
+}
+
+.status-draft,
+.status-closed {
+  color: #64748b;
+}
+
+.action-inline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.action-inline .compact-input {
+  min-width: 120px;
+}
+
+.message-cell {
+  max-width: 280px;
+  white-space: pre-wrap;
+}
