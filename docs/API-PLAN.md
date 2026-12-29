@@ -59,11 +59,14 @@ Rules:
 | GET | `/api/contributions/my` | View your own submissions (`?status=&type=` optional filters) |
 | GET | `/api/contributions/:id` | View one of your own submissions |
 | PUT | `/api/contributions/:id` | Edit your own `draft` or `submitted` submission |
+| PATCH | `/api/contributions/:id/submit` | Validate and submit your own saved `draft` for review |
 | DELETE | `/api/contributions/:id` | Delete your own `draft` submission |
 
 Rules:
 - New submissions default to `submitted` status (or `draft` when saved before finishing).
-- Contributors can edit their own `draft` or `submitted` submissions, and delete their own `draft` submissions.
+- Validation errors return `400 VALIDATION_ERROR` with an optional `error.fields` map for inline form highlighting.
+- Duplicate active submissions (same `name` + `town` + `type` for the same user) and already-approved attractions return `409` (`DUPLICATE_SUBMISSION` / `ALREADY_PUBLISHED`).
+- Contributors can edit their own `draft` or `submitted` submissions, promote drafts with `PATCH /api/contributions/:id/submit`, and delete their own `draft` submissions.
 - Administrators review submissions and transition statuses (`draft`, `submitted`, `under_review`, `approved`, `rejected`) with an optional `moderatorNote`.
 - Approved content becomes publicly visible.
 - Changes to approved content must be submitted for administrator review.
