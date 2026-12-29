@@ -27,8 +27,10 @@ export default function MySubmissionsList({
   loading = false,
   error = '',
   deletingId = null,
+  submittingDraftId = null,
   onRetry,
   onEdit,
+  onSubmitDraft,
   onDelete,
   onStartNew,
 }) {
@@ -191,6 +193,18 @@ export default function MySubmissionsList({
                       <p className="text-xs text-charcoal/50 dark:text-white/45">{status.description}</p>
 
                       <div className="flex flex-wrap items-center gap-2">
+                        {item.status === 'draft' && onSubmitDraft && (
+                          <button
+                            type="button"
+                            disabled={submittingDraftId === item.id || isDeleting}
+                            onClick={() => onSubmitDraft(item)}
+                            className="inline-flex items-center gap-1.5 rounded-xl bg-emerald px-3.5 py-2 text-xs font-bold text-white transition hover:bg-emerald-dark disabled:opacity-50"
+                          >
+                            <ContributionIcon name="send" className="size-3.5" />
+                            {submittingDraftId === item.id ? 'Submitting...' : 'Submit for review'}
+                          </button>
+                        )}
+
                         {status.canEdit && (
                           <button
                             type="button"

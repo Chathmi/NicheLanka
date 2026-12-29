@@ -10,13 +10,17 @@ import {
 } from '../components/contributions/contributionConstants'
 import {
   clearAuthToken,
+  clearLocalDraft,
   createContribution,
   deleteContribution,
   fetchCurrentUser,
   fetchMyContributions,
   getAuthToken,
+  loadLocalDraft,
   loginContributor,
+  saveLocalDraft,
   setAuthToken,
+  submitContributionDraft,
   updateContribution,
 } from '../services/contributionApi'
 
@@ -29,7 +33,18 @@ export default function ContributionsPage() {
   const [loginBusy, setLoginBusy] = useState(false)
   const [showSignIn, setShowSignIn] = useState(false)
 
-  const [formValues, setFormValues] = useState(INITIAL_FORM_VALUES)
+  const [formValues, setFormValues] = useState(() => {
+    const saved = loadLocalDraft()
+    return saved?.values ? { ...INITIAL_FORM_VALUES, ...saved.values } : INITIAL_FORM_VALUES
+  })
+  const [autoSavedLabel, setAutoSavedLabel] = useState(() => {
+    const saved = loadLocalDraft()
+    if (!saved?.savedAt) return ''
+    const time = new Date(saved.savedAt)
+    return Number.isNaN(time.getTime())
+      ? ''
+      : `Draft restored (${time.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })})`
+  })
   const [formErrors, setFormErrors] = useState({})
   const [editingId, setEditingId] = useState(null)
   const [submittingMode, setSubmittingMode] = useState(null)
@@ -38,8 +53,31 @@ export default function ContributionsPage() {
   const [listLoading, setListLoading] = useState(false)
   const [listError, setListError] = useState('')
   const [deletingId, setDeletingId] = useState(null)
+  const [submittingDraftId, setSubmittingDraftId] = useState(null)
 
   const [banner, setBanner] = useState(null)
+
+  // Auto-save unsaved new-destination form inputs locally so refreshes don't lose work
+  useEffect(() => {
+    if (editingId) return undefined
+    const hasContent =
+      formValues.name.trim() ||
+      formValues.town.trim() ||
+      formValues.description.trim() ||
+      formValues.category ||
+      formValues.activities.length > 0 ||
+      formValues.images.length > 0
+    if (!hasContent) return undefined
+
+    const timer = window.setTimeout(() => {
+      const savedAt = saveLocalDraft(formValues)
+      if (savedAt) {
+        const time = new Date(savedAt)
+        setAutoSavedLabel(`Auto-saved locally at ${time.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`)
+      }
+    }, 600)
+    return () => window.clearTimeout(timer)
+  }, [formValues, editingId])
 
   const loadSubmissions = useCallback(async () => {
     if (!getAuthToken()) {
@@ -139,15 +177,47 @@ export default function ContributionsPage() {
             : 'Thank you! Your destination suggestion has been submitted for review.'
 
       setBanner({ type: 'success', message })
+      if (!editingId) {
+        clearLocalDraft()
+        setAutoSavedLabel('')
+      }
       setFormValues(INITIAL_FORM_VALUES)
       setFormErrors({})
       setEditingId(null)
       await loadSubmissions()
       setActiveTab('submissions')
     } catch (error) {
+      if (error.fields) {
+        setFormErrors(error.fields)
+      }
       setBanner({ type: 'error', message: error.message })
     } finally {
       setSubmittingMode(null)
+    }
+  }
+
+  const handleSubmitDraft = async (item) => {
+    setSubmittingDraftId(item.id)
+    setBanner(null)
+    try {
+      await submitContributionDraft(item.id)
+      setBanner({ type: 'success', message: `"${item.payload?.name || 'Your draft'}" has been submitted for moderator review.` })
+      await loadSubmissions()
+    } catch (error) {
+      if (error.fields) {
+        setFormValues(contributionToFormValues(item))
+        setFormErrors(error.fields)
+        setEditingId(item.id)
+        setActiveTab('form')
+        setBanner({
+          type: 'error',
+          message: `Complete the highlighted fields before submitting this draft: ${error.message}`,
+        })
+      } else {
+        setBanner({ type: 'error', message: error.message })
+      }
+    } finally {
+      setSubmittingDraftId(null)
     }
   }
 
@@ -162,11 +232,14 @@ export default function ContributionsPage() {
 
   const handleCancelEdit = () => {
     setEditingId(null)
-    setFormValues(INITIAL_FORM_VALUES)
+    const saved = loadLocalDraft()
+    setFormValues(saved?.values ? { ...INITIAL_FORM_VALUES, ...saved.values } : INITIAL_FORM_VALUES)
     setFormErrors({})
   }
 
   const handleReset = () => {
+    clearLocalDraft()
+    setAutoSavedLabel('')
     setFormValues(INITIAL_FORM_VALUES)
     setFormErrors({})
     setBanner(null)
@@ -360,6 +433,7 @@ export default function ContributionsPage() {
             errors={formErrors}
             editingId={editingId}
             submittingMode={submittingMode}
+            autoSavedLabel={autoSavedLabel}
             onChange={(nextValues) => {
               setFormValues(nextValues)
               if (Object.keys(formErrors).length > 0) setFormErrors({})
@@ -392,8 +466,10 @@ export default function ContributionsPage() {
             loading={listLoading}
             error={listError}
             deletingId={deletingId}
+            submittingDraftId={submittingDraftId}
             onRetry={loadSubmissions}
             onEdit={handleEditItem}
+            onSubmitDraft={handleSubmitDraft}
             onDelete={handleDeleteDraft}
             onStartNew={() => setActiveTab('form')}
           />

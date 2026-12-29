@@ -1,5 +1,6 @@
 const BASE = import.meta.env.VITE_API_URL || ''
 const TOKEN_KEY = 'nl_token'
+const LOCAL_DRAFT_KEY = 'nl_contribution_draft'
 
 export function getAuthToken() {
   try {
@@ -23,6 +24,36 @@ export function setAuthToken(token) {
 
 export function clearAuthToken() {
   setAuthToken('')
+}
+
+export function loadLocalDraft() {
+  try {
+    const raw = window.localStorage.getItem(LOCAL_DRAFT_KEY)
+    if (!raw) return null
+    const parsed = JSON.parse(raw)
+    if (!parsed || typeof parsed !== 'object' || !parsed.values) return null
+    return parsed
+  } catch {
+    return null
+  }
+}
+
+export function saveLocalDraft(values) {
+  try {
+    const savedAt = new Date().toISOString()
+    window.localStorage.setItem(LOCAL_DRAFT_KEY, JSON.stringify({ values, savedAt }))
+    return savedAt
+  } catch {
+    return null
+  }
+}
+
+export function clearLocalDraft() {
+  try {
+    window.localStorage.removeItem(LOCAL_DRAFT_KEY)
+  } catch {
+    // Ignore storage access errors
+  }
 }
 
 async function request(path, { method = 'GET', body, signal, auth = true } = {}) {
@@ -49,6 +80,7 @@ async function request(path, { method = 'GET', body, signal, auth = true } = {})
     const error = new Error(json?.error?.message || 'Something went wrong. Please try again.')
     error.code = json?.error?.code || 'REQUEST_FAILED'
     error.status = res.status
+    error.fields = json?.error?.fields || null
     throw error
   }
   return json.data
@@ -91,6 +123,13 @@ export function updateContribution(id, { type, status, payload }, signal) {
   return request(`/api/contributions/${encodeURIComponent(id)}`, {
     method: 'PUT',
     body: { type, status, payload },
+    signal,
+  })
+}
+
+export function submitContributionDraft(id, signal) {
+  return request(`/api/contributions/${encodeURIComponent(id)}/submit`, {
+    method: 'PATCH',
     signal,
   })
 }

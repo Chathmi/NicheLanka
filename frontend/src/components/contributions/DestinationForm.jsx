@@ -34,6 +34,7 @@ export default function DestinationForm({
   errors = {},
   editingId = null,
   submittingMode = null,
+  autoSavedLabel = '',
   onChange,
   onSaveDraft,
   onSubmitForReview,
@@ -42,6 +43,7 @@ export default function DestinationForm({
 }) {
   const isBusy = Boolean(submittingMode)
   const isService = values.type === 'service'
+  const errorEntries = Object.entries(errors).filter(([, message]) => Boolean(message))
 
   const completion = useMemo(() => {
     const checks = [
@@ -73,6 +75,23 @@ export default function DestinationForm({
     >
       {/* Main Form Column */}
       <div className="space-y-6">
+        {errorEntries.length > 0 && (
+          <div
+            role="alert"
+            className="rounded-2xl border border-rose-200 bg-rose-50 px-5 py-4 text-sm text-rose-800 dark:border-rose-500/30 dark:bg-rose-500/15 dark:text-rose-200"
+          >
+            <div className="flex items-center gap-2 font-bold">
+              <ContributionIcon name="alert" className="size-4 shrink-0" />
+              Please review {errorEntries.length} {errorEntries.length === 1 ? 'field' : 'fields'} before submitting:
+            </div>
+            <ul className="mt-2 list-disc space-y-1 pl-6 text-xs">
+              {errorEntries.map(([field, message]) => (
+                <li key={field}>{message}</li>
+              ))}
+            </ul>
+          </div>
+        )}
+
         {editingId && (
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-emerald/25 bg-emerald/10 px-4 py-3 text-sm text-forest dark:border-emerald/35 dark:bg-emerald/15 dark:text-emerald-200">
             <div className="flex items-center gap-2 font-semibold">
@@ -467,14 +486,21 @@ export default function DestinationForm({
 
         {/* Action Buttons */}
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-3xl border border-charcoal/10 bg-white p-5 shadow-sm dark:border-white/10 dark:bg-slate-900">
-          <button
-            type="button"
-            onClick={editingId ? onCancelEdit : onReset}
-            disabled={isBusy}
-            className="rounded-xl px-4 py-2.5 text-sm font-semibold text-charcoal/65 transition hover:bg-charcoal/5 hover:text-charcoal disabled:opacity-45 dark:text-white/65 dark:hover:bg-white/10"
-          >
-            {editingId ? 'Cancel edit' : 'Clear form'}
-          </button>
+          <div className="flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              onClick={editingId ? onCancelEdit : onReset}
+              disabled={isBusy}
+              className="rounded-xl px-4 py-2.5 text-sm font-semibold text-charcoal/65 transition hover:bg-charcoal/5 hover:text-charcoal disabled:opacity-45 dark:text-white/65 dark:hover:bg-white/10"
+            >
+              {editingId ? 'Cancel edit' : 'Clear form'}
+            </button>
+            {autoSavedLabel && !editingId && (
+              <span className="text-xs font-medium text-charcoal/45 dark:text-white/45">
+                {autoSavedLabel}
+              </span>
+            )}
+          </div>
 
           <div className="flex flex-wrap items-center gap-3">
             <button
