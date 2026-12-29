@@ -24,6 +24,9 @@ app.use('/api/auth', authRouter);
 
 app.use('/api/attractions', require('./routes/attractionRoutes'));
 
+const contributionsRouter = require('./routes/contributions');
+app.use('/api/contributions', contributionsRouter);
+
 const adminRouter = require('./routes/admin');
 app.use('/api/admin', adminRouter);
 
