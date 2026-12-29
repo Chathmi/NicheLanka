@@ -55,16 +55,20 @@ Rules:
 
 | Method | Endpoint | Purpose |
 |---|---|---|
-| POST | `/api/contributions` | Submit tourism content |
-| GET | `/api/contributions/my` | View your own submissions |
-| PUT | `/api/contributions/:id` | Edit your own pending submission |
+| POST | `/api/contributions` | Submit a new destination or local service suggestion (or save as draft) |
+| GET | `/api/contributions/my` | View your own submissions (`?status=&type=` optional filters) |
+| GET | `/api/contributions/:id` | View one of your own submissions |
+| PUT | `/api/contributions/:id` | Edit your own `draft` or `submitted` submission |
+| DELETE | `/api/contributions/:id` | Delete your own `draft` submission |
 
 Rules:
-- New submissions start with `pending` status.
-- Contributors can edit their own pending submissions.
-- Administrators review submissions and approve or reject them.
+- New submissions default to `submitted` status (or `draft` when saved before finishing).
+- Contributors can edit their own `draft` or `submitted` submissions, and delete their own `draft` submissions.
+- Administrators review submissions and transition statuses (`draft`, `submitted`, `under_review`, `approved`, `rejected`) with an optional `moderatorNote`.
 - Approved content becomes publicly visible.
 - Changes to approved content must be submitted for administrator review.
+
+Implemented `Contribution` fields: `user`, `type` (`attraction` | `service`), `status`, `payload` (`name`, `description`, `district`, `town`, `category`, `activities`, `facilities`, `bestTimeToVisit`, `entryFee`, `openingHours`, `directions`, `location`, `images`, `contactInfo`), `moderatorNote`.
 
 ## 7. Admin Management
 
