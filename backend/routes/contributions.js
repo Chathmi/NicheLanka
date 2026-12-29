@@ -5,6 +5,7 @@ const {
   listMyContributions,
   getMyContributionById,
   updateMyContribution,
+  submitContributionDraft,
   deleteMyContribution,
 } = require('../controllers/contributionController');
 
@@ -14,6 +15,7 @@ router.post('/', requireAuth, createContribution);
 router.get('/my', requireAuth, listMyContributions);
 router.get('/:id', requireAuth, getMyContributionById);
 router.put('/:id', requireAuth, updateMyContribution);
+router.patch('/:id/submit', requireAuth, submitContributionDraft);
 router.delete('/:id', requireAuth, deleteMyContribution);
 
 module.exports = router;
