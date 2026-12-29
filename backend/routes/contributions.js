@@ -2,6 +2,7 @@ const express = require('express');
 const { requireAuth } = require('../middleware/auth');
 const {
   createContribution,
+  getMyContributionSummary,
   listMyContributions,
   getMyContributionById,
   updateMyContribution,
@@ -12,6 +13,7 @@ const {
 const router = express.Router();
 
 router.post('/', requireAuth, createContribution);
+router.get('/my/summary', requireAuth, getMyContributionSummary);
 router.get('/my', requireAuth, listMyContributions);
 router.get('/:id', requireAuth, getMyContributionById);
 router.put('/:id', requireAuth, updateMyContribution);
