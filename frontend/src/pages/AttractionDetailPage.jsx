@@ -1,0 +1,103 @@
+import { useEffect, useState } from 'react'
+import { Link, useParams } from 'react-router-dom'
+import { getAttraction } from '../lib/api.js'
+import ImageGallery from '../components/attractions/ImageGallery.jsx'
+import LocalServices from '../components/attractions/LocalServices.jsx'
+
+export default function AttractionDetailPage() {
+  const { id } = useParams()
+  const [attraction, setAttraction] = useState(null)
+  const [error, setError] = useState('')
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    let cancelled = false
+    setLoading(true)
+    setError('')
+    getAttraction(id)
+      .then((data) => !cancelled && setAttraction(data.attraction))
+      .catch((e) => !cancelled && setError(e.message))
+      .finally(() => !cancelled && setLoading(false))
+    return () => {
+      cancelled = true
+    }
+  }, [id])
+
+  if (loading) return <p className="p-8">Loading attraction…</p>
+  if (error)
+    return (
+      <div className="mx-auto max-w-3xl p-8">
+        <p role="alert" className="rounded-lg bg-white p-4 ring-1 ring-line">
+          {error}
+        </p>
+        <Link to="/attractions-preview" className="mt-4 inline-block font-medium text-lagoon underline">
+          Back to attractions
+        </Link>
+      </div>
+    )
+
+  const a = attraction
+  return (
+    <main className="mx-auto max-w-5xl space-y-10 px-4 py-8">
+      <Link to="/attractions-preview" className="text-sm font-medium text-lagoon underline">
+        All attractions
+      </Link>
+
+      <header className="space-y-2">
+        <p className="font-medium text-lagoon-dark">
+          {a.category} · {a.town}, {a.district}
+        </p>
+        <h1 className="font-display text-4xl font-extrabold md:text-5xl">{a.name}</h1>
+        {a.ratingCount > 0 && (
+          <p>
+            ★ {a.averageRating.toFixed(1)} from {a.ratingCount} reviews
+          </p>
+        )}
+      </header>
+
+      <ImageGallery images={a.images} name={a.name} />
+
+      <div className="grid gap-10 md:grid-cols-3">
+        <section className="space-y-4 md:col-span-2">
+          <h2 className="font-display text-2xl font-bold">About this place</h2>
+          <p className="max-w-prose whitespace-pre-line leading-relaxed">{a.description}</p>
+          {a.directions && (
+            <>
+              <h2 className="pt-4 font-display text-2xl font-bold">How to get there</h2>
+              <p className="max-w-prose whitespace-pre-line leading-relaxed">{a.directions}</p>
+            </>
+          )}
+        </section>
+
+        <aside className="space-y-6 rounded-xl bg-white p-5 ring-1 ring-line">
+          {a.activities?.length > 0 && (
+            <div>
+              <h2 className="font-display text-lg font-bold">Things to do</h2>
+              <ul className="mt-2 flex flex-wrap gap-2">
+                {a.activities.map((x) => (
+                  <li key={x} className="rounded-full bg-mist px-3 py-1 text-sm">
+                    {x}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+          {a.facilities?.length > 0 && (
+            <div>
+              <h2 className="font-display text-lg font-bold">Facilities</h2>
+              <ul className="mt-2 list-disc pl-5 text-sm">
+                {a.facilities.map((x) => (
+                  <li key={x}>{x}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </aside>
+      </div>
+
+      <LocalServices services={a.localServices} />
+
+      {/* Reviews section: built by the reviews teammate, render their component here */}
+    </main>
+  )
+}
