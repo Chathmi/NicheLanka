@@ -1,63 +1,25 @@
-@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Figtree:wght@400;500;600&display=swap");
 @import "tailwindcss";
 
-@custom-variant dark (&:where(.dark, .dark *));
-
 @theme {
-  --font-sans: "DM Sans", sans-serif;
-  --font-display: "Manrope", sans-serif;
-  --color-forest: #0d5b45;
-  --color-charcoal: #1c2925;
-  --color-sand: #e8cf9e;
-  --color-emerald: #059669;
-  --color-emerald-dark: #047857;
-  --color-gold: #d79a2b;
+  --font-display: "Bricolage Grotesque", sans-serif;
+  --font-sans: "Figtree", sans-serif;
+  --color-ink: #12302f;
+  --color-lagoon: #1f7a6d;
+  --color-lagoon-dark: #165a50;
+  --color-mist: #eef4f1;
+  --color-turmeric: #e0a526;
+  --color-line: #cfdcd6;
 }
 
-@layer base {
-  html {
-    scroll-behavior: smooth;
-  }
-
-  body {
-    margin: 0;
-    min-width: 320px;
-    background: #f8fafc;
-    color: var(--color-charcoal);
-    font-family: var(--font-sans);
-    -webkit-font-smoothing: antialiased;
-  }
-
-  * {
-    box-sizing: border-box;
-  }
-
-  button,
-  a,
-  input,
-  select,
-  textarea {
-    outline-offset: 3px;
-  }
-
-  :focus-visible {
-    outline: 3px solid var(--color-emerald);
-  }
-
-  button,
-  a,
-  select {
-    cursor: pointer;
-  }
+body {
+  margin: 0;
+  background: var(--color-mist);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    scroll-behavior: auto !important;
-    transition-duration: 0.01ms !important;
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-  }
+:focus-visible {
+  outline: 3px solid var(--color-turmeric);
+  outline-offset: 2px;
 }
