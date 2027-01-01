@@ -35,7 +35,7 @@ export default function AttractionFormPage() {
     if (!window.confirm('Delete this attraction? This cannot be undone.')) return
     try {
       await deleteAttraction(id)
-      navigate('/attractions-preview')
+      navigate('/attractions')
     } catch (e) {
       setError(e.message)
     }
@@ -45,7 +45,7 @@ export default function AttractionFormPage() {
 
   return (
     <main className="mx-auto max-w-3xl px-4 py-8">
-      <Link to="/attractions-preview" className="text-sm font-medium text-lagoon underline">
+      <Link to="/attractions" className="text-sm font-medium text-lagoon underline">
         All attractions
       </Link>
       <h1 className="mb-6 mt-2 font-display text-3xl font-extrabold">{isEdit ? 'Edit attraction' : 'Add an attraction'}</h1>

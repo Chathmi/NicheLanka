@@ -1,4 +1,6 @@
 import { useRef } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import { useUserRole } from '../hooks/useUserRole'
 import AttractionCard from '../components/discovery/AttractionCard'
 import FilterPanel from '../components/discovery/FilterPanel'
 import Icon from '../components/discovery/Icon'
@@ -19,6 +21,8 @@ const SORT_OPTIONS = [
 export default function DiscoveryPage() {
   const { filters, update, reset, retry, options, result, loading, error } = useAttractionSearch(9)
   const resultsRef = useRef(null)
+  const navigate = useNavigate()
+  const role = useUserRole()
   const { items, pagination } = result
 
   const changePage = (p) => {
@@ -72,6 +76,11 @@ export default function DiscoveryPage() {
               Authentic places vetted for safety, beauty, and local culture.
             </p>
           </div>
+          {(role === 'admin' || role === 'contributor') && (
+            <Link to="/attractions/new" className="rounded-xl bg-emerald px-5 py-3 text-sm font-bold text-white">
+              Add attraction
+            </Link>
+          )}
           <label className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-charcoal/45 dark:text-white/45">
             Sort by
             <select
@@ -114,7 +123,7 @@ export default function DiscoveryPage() {
           <>
             <div className="mt-8 grid gap-7 md:grid-cols-2 lg:grid-cols-3">
               {items.map((a) => (
-                <AttractionCard key={a._id} attraction={a} />
+                <AttractionCard key={a._id} attraction={a} onOpen={() => navigate(`/attractions/${a._id}`)} />
               ))}
             </div>
             <div className="mt-12">

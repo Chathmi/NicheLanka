@@ -25,3 +25,4 @@ export const createAttraction = (data) =>
 export const updateAttraction = (id, data) =>
   request(`/attractions/${id}`, { method: 'PUT', body: JSON.stringify(data) })
 export const deleteAttraction = (id) => request(`/attractions/${id}`, { method: 'DELETE' })
+export const getCurrentUser = () => request('/auth/me')
