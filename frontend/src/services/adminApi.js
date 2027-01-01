@@ -135,3 +135,14 @@ export function updateInquiry(id, body) {
 export function listAuditLogs(filters) {
   return adminRequest('/api/admin/audit-logs' + buildQuery(filters));
 }
+
+export function listPendingAttractions() {
+  return adminRequest('/api/attractions/pending');
+}
+
+export function setAttractionStatus(id, status) {
+  return adminRequest('/api/attractions/' + encodeURIComponent(id) + '/status', {
+    method: 'PATCH',
+    body: { status: status }
+  });
+}
