@@ -20,6 +20,10 @@ const contributionSchema = new mongoose.Schema(
     payload: {
       type: mongoose.Schema.Types.Mixed, default: {}
     },
+    // a proposed change to approved content; payload stays live until an admin accepts it
+    revision: {
+      type: mongoose.Schema.Types.Mixed, default: null
+    },
     moderatorNote: {
       type: String,
       default: ''

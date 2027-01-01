@@ -2,6 +2,7 @@ const express = require('express');
 const { requireAuth } = require('../middleware/auth');
 const {
   listApprovedServices,
+  submitRevision,
   createContribution,
   getMyContributionSummary,
   listMyContributions,
@@ -20,6 +21,7 @@ router.get('/my', requireAuth, listMyContributions);
 router.get('/:id', requireAuth, getMyContributionById);
 router.put('/:id', requireAuth, updateMyContribution);
 router.patch('/:id/submit', requireAuth, submitContributionDraft);
+router.put('/:id/revision', requireAuth, submitRevision);
 router.delete('/:id', requireAuth, deleteMyContribution);
 
 module.exports = router;

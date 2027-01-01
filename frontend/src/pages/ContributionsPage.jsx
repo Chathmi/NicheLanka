@@ -20,6 +20,7 @@ import {
   loginContributor,
   saveLocalDraft,
   submitContributionDraft,
+  submitRevision,
   updateContribution,
 } from '../services/contributionApi'
 import { clearSession, saveSession, saveUser } from '../services/session'
@@ -57,6 +58,7 @@ export default function ContributionsPage() {
   const [submittingDraftId, setSubmittingDraftId] = useState(null)
 
   const [banner, setBanner] = useState(null)
+  const isRevision = submissions.some((item) => item.id === editingId && item.status === 'approved')
 
   // Auto-save unsaved new-destination form inputs locally so refreshes don't lose work
   useEffect(() => {
@@ -181,14 +183,17 @@ export default function ContributionsPage() {
     setSubmittingMode(status)
     try {
       const payload = buildContributionPayload(formValues)
-      if (editingId) {
+      if (isRevision) {
+        await submitRevision(editingId, payload)
+      } else if (editingId) {
         await updateContribution(editingId, { type: formValues.type, status, payload })
       } else {
         await createContribution({ type: formValues.type, status, payload })
       }
 
-      const message =
-        status === 'draft'
+      const message = isRevision
+        ? 'Change sent for review. The approved version stays live until a moderator accepts it.'
+        : status === 'draft'
           ? 'Draft saved. You can finish editing it anytime under My submissions.'
           : editingId
             ? 'Your updated suggestion was submitted for moderator review.'
@@ -473,6 +478,7 @@ export default function ContributionsPage() {
             values={formValues}
             errors={formErrors}
             editingId={editingId}
+            isRevision={isRevision}
             submittingMode={submittingMode}
             autoSavedLabel={autoSavedLabel}
             onChange={(nextValues) => {
@@ -511,6 +517,10 @@ export default function ContributionsPage() {
             submittingDraftId={submittingDraftId}
             onRetry={loadSubmissions}
             onEdit={handleEditItem}
+            onProposeChange={(item) => {
+              // start from the change already waiting, if there is one
+              handleEditItem(item.revision ? { ...item, payload: item.revision.payload } : item)
+            }}
             onSubmitDraft={handleSubmitDraft}
             onReviseRejected={handleReviseRejected}
             onDelete={handleDeleteDraft}

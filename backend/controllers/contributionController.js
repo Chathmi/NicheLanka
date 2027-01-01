@@ -60,6 +60,7 @@ function serializeContribution(contribution) {
     status: contribution.status,
     payload: contribution.payload,
     moderatorNote: contribution.moderatorNote || '',
+    revision: contribution.revision || null,
     createdAt: contribution.createdAt,
     updatedAt: contribution.updatedAt,
   };
@@ -394,6 +395,35 @@ async function updateMyContribution(req, res, next) {
   }
 }
 
+// PUT /api/contributions/:id/revision  (propose a change to your approved content)
+async function submitRevision(req, res, next) {
+  try {
+    const { id } = req.params;
+    if (!mongoose.isValidObjectId(id)) {
+      return sendError(res, 400, 'INVALID_ID', 'Invalid contribution id.');
+    }
+    const contribution = await Contribution.findById(id);
+    if (!contribution) {
+      return sendError(res, 404, 'CONTRIBUTION_NOT_FOUND', 'Contribution not found.');
+    }
+    if (contribution.user.toString() !== req.user.id) {
+      return sendError(res, 403, 'FORBIDDEN', 'You can only change your own contributions.');
+    }
+    if (contribution.status !== 'approved') {
+      return sendError(res, 409, 'CONTRIBUTION_LOCKED', 'Only approved contributions can have changes proposed.');
+    }
+    const { payload, error, fields } = validateAndBuildPayload(req.body?.payload, contribution.type, false);
+    if (error) return sendValidationError(res, error, fields);
+
+    // sending again replaces the change that is still waiting
+    contribution.revision = { payload, status: 'pending', note: '', submittedAt: new Date() };
+    await contribution.save();
+    res.status(200).json({ success: true, data: { contribution: serializeContribution(contribution) } });
+  } catch (error) {
+    next(error);
+  }
+}
+
 // PATCH /api/contributions/:id/submit
 async function submitContributionDraft(req, res, next) {
   try {
@@ -489,6 +519,7 @@ async function deleteMyContribution(req, res, next) {
 
 module.exports = {
   listApprovedServices,
+  submitRevision,
   createContribution,
   getMyContributionSummary,
   listMyContributions,
