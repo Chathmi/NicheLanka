@@ -255,11 +255,11 @@ export function validateContributionForm(values, { isDraft = false } = {}) {
     }
   }
 
-  const badImage = values.images.find((img) => img.url.trim() && !isValidHttpUrl(img.url.trim()))
+  const badImage = values.images.find((img) => img.url.trim() && !img.url.startsWith('/uploads/') && !isValidHttpUrl(img.url.trim()))
   if (badImage) {
-    errors.images = 'Every photo link must start with http:// or https://.'
+    errors.images = 'One of the photos is not valid. Remove it and upload it again.'
   } else if (values.images.length > 8) {
-    errors.images = 'You can attach up to 8 photo links.'
+    errors.images = 'You can attach up to 8 photos.'
   }
 
   return errors

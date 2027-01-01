@@ -147,3 +147,6 @@ vite.config.ts.timestamp-*
 
 # Turbo Repo
 .turbo
+
+# uploaded images (kept on the server, not in Git)
+backend/uploads/

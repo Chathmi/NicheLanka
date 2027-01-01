@@ -105,6 +105,7 @@ export default function ContributionsPage() {
         loadSubmissions()
       })
       .catch(() => {
+        if (controller.signal.aborted) return // the page re-ran the effect; not a login failure
         clearAuthToken()
         setUser(null)
       })
