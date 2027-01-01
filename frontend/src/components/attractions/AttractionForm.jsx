@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-const CATEGORIES = ['Nature', 'Cultural', 'Historical', 'Community Experience', 'Adventure', 'Food & Craft']
+const CATEGORIES = ['Nature', 'Cultural', 'Historical', 'Coastal & Beach', 'Community Experience', 'Adventure', 'Food & Crafts', 'Wellness & Eco', 'Local Service']
 const SERVICE_TYPES = [
   { value: 'guide', label: 'Local guide' },
   { value: 'homestay', label: 'Homestay' },
@@ -21,6 +21,9 @@ function toFormState(a = {}) {
     activities: (a.activities || []).join(', '),
     facilities: (a.facilities || []).join(', '),
     directions: a.directions || '',
+    bestTimeToVisit: a.bestTimeToVisit || '',
+    entryFee: a.entryFee || '',
+    openingHours: a.openingHours || '',
     latitude: a.location?.latitude ?? '',
     longitude: a.location?.longitude ?? '',
     images: a.images?.length ? a.images.map((i) => ({ url: i.url, caption: i.caption || '' })) : [{ url: '', caption: '' }],
@@ -76,6 +79,9 @@ export default function AttractionForm({ initial, onSubmit, submitLabel = 'Save 
       town: form.town,
       category: form.category,
       directions: form.directions,
+      bestTimeToVisit: form.bestTimeToVisit,
+      entryFee: form.entryFee,
+      openingHours: form.openingHours,
       activities: splitList(form.activities),
       facilities: splitList(form.facilities),
       images: form.images.filter((i) => i.url.trim()),
@@ -150,6 +156,20 @@ export default function AttractionForm({ initial, onSubmit, submitLabel = 'Save 
           How to get there
           <textarea rows={3} className={input} value={form.directions} onChange={set('directions')} />
         </label>
+        <div className="grid gap-4 sm:grid-cols-3">
+          <label className="block font-medium">
+            Best time to visit
+            <input className={input} value={form.bestTimeToVisit} onChange={set('bestTimeToVisit')} />
+          </label>
+          <label className="block font-medium">
+            Entry fee
+            <input className={input} value={form.entryFee} onChange={set('entryFee')} />
+          </label>
+          <label className="block font-medium">
+            Opening hours
+            <input className={input} value={form.openingHours} onChange={set('openingHours')} />
+          </label>
+        </div>
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="block font-medium">
             Latitude (optional)

@@ -14,7 +14,7 @@ const validationMessage = (e) => Object.values(e.errors).map((x) => x.message).j
 // Copies ONLY the fields a client may set. status, ratings, createdBy are never taken from the body.
 function pickAttractionInput(body = {}) {
   const out = {};
-  for (const k of ['name', 'description', 'district', 'town', 'category', 'directions']) {
+  for (const k of ['name', 'description', 'district', 'town', 'category', 'directions', 'bestTimeToVisit', 'entryFee', 'openingHours']) {
     if (body[k] !== undefined) out[k] = str(body[k]);
   }
   const activities = strList(body.activities);
@@ -59,7 +59,7 @@ exports.getAttraction = async (req, res) => {
   try {
     if (!isValidId(req.params.id)) return fail(res, 404, 'NOT_FOUND', 'Attraction not found.');
     const item = await Attraction.findOne({ _id: req.params.id, status: 'approved' })
-      .select('-createdBy -__v')
+      .select('-createdBy -sourceContribution -__v')
       .lean();
     if (!item) return fail(res, 404, 'NOT_FOUND', 'Attraction not found.');
     res.json({ success: true, data: { attraction: item } });
