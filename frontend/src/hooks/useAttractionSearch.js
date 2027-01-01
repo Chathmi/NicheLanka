@@ -12,7 +12,7 @@ function readUrl() {
     town: p.get('town') || '',
     category: p.get('category') || '',
     activities: (p.get('activities') || '').split(',').filter(Boolean),
-    sort: p.get('sort') || 'newest',
+    sort: p.get('sort') || 'featured',
     page: Math.max(parseInt(p.get('page'), 10) || 1, 1),
   }
 }

@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { getAttraction } from '../lib/api.js'
+import { useUserRole } from '../hooks/useUserRole.js'
 import ImageGallery from '../components/attractions/ImageGallery.jsx'
 import LocalServices from '../components/attractions/LocalServices.jsx'
 
 export default function AttractionDetailPage() {
   const { id } = useParams()
+  const role = useUserRole()
   const [attraction, setAttraction] = useState(null)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(true)
@@ -30,7 +32,7 @@ export default function AttractionDetailPage() {
         <p role="alert" className="rounded-lg bg-white p-4 ring-1 ring-line">
           {error}
         </p>
-        <Link to="/attractions-preview" className="mt-4 inline-block font-medium text-lagoon underline">
+        <Link to="/attractions" className="mt-4 inline-block font-medium text-lagoon underline">
           Back to attractions
         </Link>
       </div>
@@ -39,11 +41,16 @@ export default function AttractionDetailPage() {
   const a = attraction
   return (
     <main className="mx-auto max-w-5xl space-y-10 px-4 py-8">
-      <Link to="/attractions-preview" className="text-sm font-medium text-lagoon underline">
+      <Link to="/attractions" className="text-sm font-medium text-lagoon underline">
         All attractions
       </Link>
 
       <header className="space-y-2">
+        {role === 'admin' && (
+          <Link to={`/attractions/${id}/edit`} className="float-right rounded-lg bg-lagoon px-4 py-2 font-medium text-white">
+            Edit
+          </Link>
+        )}
         <p className="font-medium text-lagoon-dark">
           {a.category} · {a.town}, {a.district}
         </p>
