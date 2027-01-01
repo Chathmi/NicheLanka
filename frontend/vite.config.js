@@ -7,7 +7,6 @@ export default defineConfig({
   server: {
     proxy: {
       '/api': 'http://localhost:5000',
-      '/admin': 'http://localhost:5000', // admin dashboard served by the backend (/admin, /admin.js, /admin.css)
     },
   },
 })

@@ -10,11 +10,13 @@ import {
 import { useTextScale } from '../../hooks/useTextScale'
 import UsersSection from './UsersSection'
 import ContributionsSection from './ContributionsSection'
+import AttractionsSection from './AttractionsSection'
 import InquiriesSection from './InquiriesSection'
 import AuditLogsSection from './AuditLogsSection'
 
 const SECTIONS = [
   { id: 'contributions', label: 'Contributions' },
+  { id: 'attractions', label: 'Attractions' },
   { id: 'users', label: 'Users' },
   { id: 'inquiries', label: 'Inquiries' },
   { id: 'audit-logs', label: 'Audit logs' }
@@ -224,6 +226,11 @@ export default function AdminPage() {
 
           <ContributionsSection
             active={activeSection === 'contributions'}
+            refreshKey={refreshKey}
+            showStatus={showStatus}
+          />
+          <AttractionsSection
+            active={activeSection === 'attractions'}
             refreshKey={refreshKey}
             showStatus={showStatus}
           />
