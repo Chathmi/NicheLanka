@@ -1,5 +1,6 @@
 const mongoose = require('mongoose');
 const Attraction = require('../models/Attraction');
+const { isUploadedUrl } = require('../utils/uploadPaths');
 const { writeAuditLog } = require('../utils/auditLog');
 
 const str = (v) => (typeof v === 'string' ? v.trim() : '');
@@ -24,7 +25,7 @@ function pickAttractionInput(body = {}) {
 
   if (Array.isArray(body.images)) {
     out.images = body.images
-      .filter((i) => i && typeof i.url === 'string' && /^https?:\/\//i.test(i.url.trim()))
+      .filter((i) => i && typeof i.url === 'string' && (isUploadedUrl(i.url.trim()) || /^https?:\/\//i.test(i.url.trim())))
       .slice(0, 10)
       .map((i) => ({ url: i.url.trim(), caption: str(i.caption) }));
   }

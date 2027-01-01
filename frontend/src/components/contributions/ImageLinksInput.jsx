@@ -1,32 +1,28 @@
 import { useState } from 'react'
 import ContributionIcon from './ContributionIcons'
-import { isValidHttpUrl } from './contributionConstants'
+import { uploadImage } from '../../services/uploadApi'
 
 const MAX_IMAGES = 8
 
 export default function ImageLinksInput({ images = [], onChange, error }) {
-  const [urlInput, setUrlInput] = useState('')
-  const [captionInput, setCaptionInput] = useState('')
+  const [uploading, setUploading] = useState(false)
   const [localError, setLocalError] = useState('')
 
-  const handleAdd = () => {
-    const trimmedUrl = urlInput.trim()
-    if (!trimmedUrl) {
-      setLocalError('Paste an image URL before adding.')
-      return
-    }
-    if (!isValidHttpUrl(trimmedUrl)) {
-      setLocalError('Image URL must start with http:// or https://.')
-      return
-    }
-    if (images.length >= MAX_IMAGES) {
-      setLocalError(`You can attach up to ${MAX_IMAGES} photos.`)
-      return
-    }
-    onChange([...images, { url: trimmedUrl, caption: captionInput.trim() }])
-    setUrlInput('')
-    setCaptionInput('')
+  const handleFiles = async (event) => {
+    const files = [...event.target.files].slice(0, MAX_IMAGES - images.length)
+    event.target.value = ''
     setLocalError('')
+    setUploading(true)
+    const added = []
+    try {
+      for (const file of files) added.push({ url: await uploadImage(file), caption: '' })
+    } catch (err) {
+      setLocalError(err.message)
+    } finally {
+      // keep the ones that did upload
+      if (added.length) onChange([...images, ...added])
+      setUploading(false)
+    }
   }
 
   const handleRemove = (index) => {
@@ -40,7 +36,7 @@ export default function ImageLinksInput({ images = [], onChange, error }) {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <label htmlFor="image-url-input" className="text-sm font-semibold text-charcoal dark:text-white">
+        <label htmlFor="image-file-input" className="text-sm font-semibold text-charcoal dark:text-white">
           Destination photos (optional)
         </label>
         <span className="text-xs font-medium text-charcoal/50 dark:text-white/50">
@@ -48,36 +44,16 @@ export default function ImageLinksInput({ images = [], onChange, error }) {
         </span>
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-[1.4fr_1fr_auto]">
-        <input
-          id="image-url-input"
-          type="url"
-          value={urlInput}
-          onChange={(e) => {
-            setUrlInput(e.target.value)
-            if (localError) setLocalError('')
-          }}
-          placeholder="https://example.com/photo.jpg"
-          className="rounded-xl border border-charcoal/15 bg-white px-3.5 py-2.5 text-sm text-charcoal outline-none placeholder:text-charcoal/35 focus:border-emerald focus:ring-4 focus:ring-emerald/15 dark:border-white/15 dark:bg-slate-900 dark:text-white dark:placeholder:text-white/35"
-        />
-        <input
-          type="text"
-          value={captionInput}
-          onChange={(e) => setCaptionInput(e.target.value)}
-          placeholder="Short caption (e.g. Morning view)"
-          maxLength={160}
-          className="rounded-xl border border-charcoal/15 bg-white px-3.5 py-2.5 text-sm text-charcoal outline-none placeholder:text-charcoal/35 focus:border-emerald focus:ring-4 focus:ring-emerald/15 dark:border-white/15 dark:bg-slate-900 dark:text-white dark:placeholder:text-white/35"
-        />
-        <button
-          type="button"
-          onClick={handleAdd}
-          disabled={images.length >= MAX_IMAGES}
-          className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-charcoal px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-forest disabled:cursor-not-allowed disabled:opacity-45 dark:bg-emerald dark:hover:bg-emerald-dark"
-        >
-          <ContributionIcon name="plus" className="size-4" />
-          Add photo
-        </button>
-      </div>
+      <input
+        id="image-file-input"
+        type="file"
+        accept="image/jpeg,image/png,image/webp"
+        multiple
+        disabled={uploading || images.length >= MAX_IMAGES}
+        onChange={handleFiles}
+        className="block w-full rounded-xl border border-charcoal/15 bg-white px-3.5 py-2.5 text-sm text-charcoal dark:border-white/15 dark:bg-slate-900 dark:text-white"
+      />
+      {uploading && <p className="text-xs">Uploading…</p>}
 
       {(localError || error) && (
         <p role="alert" className="flex items-center gap-1.5 text-xs font-medium text-rose-600 dark:text-rose-400">
@@ -111,8 +87,7 @@ export default function ImageLinksInput({ images = [], onChange, error }) {
                   aria-label={`Caption for photo ${idx + 1}`}
                   className="w-full rounded-lg border border-charcoal/10 bg-white px-2.5 py-1 text-xs text-charcoal outline-none focus:border-emerald dark:border-white/10 dark:bg-slate-900 dark:text-white"
                 />
-                <p className="truncate text-[11px] text-charcoal/45 dark:text-white/45">{image.url}</p>
-              </div>
+                              </div>
               <button
                 type="button"
                 onClick={() => handleRemove(idx)}
@@ -127,7 +102,7 @@ export default function ImageLinksInput({ images = [], onChange, error }) {
       ) : (
         <div className="flex items-center gap-3 rounded-2xl border border-dashed border-charcoal/15 bg-slate-50/70 px-4 py-4 text-xs text-charcoal/55 dark:border-white/15 dark:bg-slate-900/40 dark:text-white/50">
           <ContributionIcon name="image" className="size-5 shrink-0 text-charcoal/35 dark:text-white/35" />
-          <span>Add direct image links (`https://...`) so moderators and travellers can preview the spot.</span>
+          <span>Upload JPG, PNG or WebP photos, up to 5 MB each.</span>
         </div>
       )}
     </div>

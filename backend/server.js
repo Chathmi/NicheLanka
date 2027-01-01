@@ -23,6 +23,14 @@ app.use('/api/auth', authRouter);
 
 app.use('/api/attractions', require('./routes/attractionRoutes'));
 
+app.use('/api/uploads', require('./routes/uploads'));
+app.use(
+  '/uploads',
+  express.static(require('./utils/uploadPaths').UPLOAD_DIR, {
+    setHeaders: (res) => res.setHeader('X-Content-Type-Options', 'nosniff'),
+  }),
+);
+
 const contributionsRouter = require('./routes/contributions');
 app.use('/api/contributions', contributionsRouter);
 

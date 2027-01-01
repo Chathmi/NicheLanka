@@ -1,3 +1,4 @@
+const { isUploadedUrl } = require('./uploadPaths');
 const CONTRIBUTION_TYPES = ['attraction', 'service'];
 const ALL_STATUSES = ['draft', 'submitted', 'under_review', 'approved', 'rejected'];
 const CONTRIBUTOR_STATUSES = ['draft', 'submitted'];
@@ -77,7 +78,7 @@ function normalizeImages(input) {
     }
     const url = cleanString(item.url, 500);
     if (!url) continue;
-    if (!isSafeHttpUrl(url)) {
+    if (!isUploadedUrl(url) && !isSafeHttpUrl(url)) {
       return { error: 'Image URLs must start with http:// or https://.' };
     }
     const key = url.toLowerCase();
