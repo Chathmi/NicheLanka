@@ -70,6 +70,19 @@ export default function AttractionDetailPage() {
         </section>
 
         <aside className="space-y-6 rounded-xl bg-white p-5 ring-1 ring-line">
+          {[
+            ['Best time to visit', a.bestTimeToVisit],
+            ['Entry fee', a.entryFee],
+            ['Opening hours', a.openingHours],
+          ].map(
+            ([label, value]) =>
+              value && (
+                <div key={label}>
+                  <h2 className="font-display text-lg font-bold">{label}</h2>
+                  <p className="mt-1 text-sm">{value}</p>
+                </div>
+              ),
+          )}
           {a.activities?.length > 0 && (
             <div>
               <h2 className="font-display text-lg font-bold">Things to do</h2>
