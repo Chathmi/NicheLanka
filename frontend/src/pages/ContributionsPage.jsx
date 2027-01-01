@@ -50,6 +50,7 @@ export default function ContributionsPage() {
   const [submittingMode, setSubmittingMode] = useState(null)
 
   const [submissions, setSubmissions] = useState([])
+  const [summary, setSummary] = useState(null)
   const [listLoading, setListLoading] = useState(false)
   const [listError, setListError] = useState('')
   const [deletingId, setDeletingId] = useState(null)
@@ -82,6 +83,7 @@ export default function ContributionsPage() {
   const loadSubmissions = useCallback(async () => {
     if (!getAuthToken()) {
       setSubmissions([])
+      setSummary(null)
       return
     }
     setListLoading(true)
@@ -89,6 +91,7 @@ export default function ContributionsPage() {
     try {
       const data = await fetchMyContributions()
       setSubmissions(data.contributions || [])
+      setSummary(data.summary || null)
     } catch (error) {
       setListError(error.message)
     } finally {
@@ -136,6 +139,7 @@ export default function ContributionsPage() {
     clearAuthToken()
     setUser(null)
     setSubmissions([])
+    setSummary(null)
     setEditingId(null)
     setBanner({ type: 'info', message: 'You have signed out.' })
   }
@@ -231,6 +235,20 @@ export default function ContributionsPage() {
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
+  const handleReviseRejected = (item) => {
+    setFormValues(contributionToFormValues(item))
+    setFormErrors({})
+    setEditingId(null)
+    setActiveTab('form')
+    setBanner({
+      type: 'info',
+      message: item.moderatorNote
+        ? `Revising "${item.payload?.name || 'submission'}" as a new draft. Moderator note: ${item.moderatorNote}`
+        : `Revising "${item.payload?.name || 'submission'}" as a new draft. Update details and resubmit for review.`,
+    })
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
   const handleCancelEdit = () => {
     setEditingId(null)
     const saved = loadLocalDraft()
@@ -252,6 +270,15 @@ export default function ContributionsPage() {
     try {
       await deleteContribution(id)
       setSubmissions((prev) => prev.filter((item) => item.id !== id))
+      setSummary((prev) =>
+        prev
+          ? {
+              ...prev,
+              total: Math.max(0, prev.total - 1),
+              draft: Math.max(0, prev.draft - 1),
+            }
+          : null
+      )
       setBanner({ type: 'success', message: 'Draft deleted.' })
     } catch (error) {
       setBanner({ type: 'error', message: error.message })
@@ -464,6 +491,7 @@ export default function ContributionsPage() {
         ) : (
           <MySubmissionsList
             items={submissions}
+            summary={summary}
             loading={listLoading}
             error={listError}
             deletingId={deletingId}
@@ -471,6 +499,7 @@ export default function ContributionsPage() {
             onRetry={loadSubmissions}
             onEdit={handleEditItem}
             onSubmitDraft={handleSubmitDraft}
+            onReviseRejected={handleReviseRejected}
             onDelete={handleDeleteDraft}
             onStartNew={() => setActiveTab('form')}
           />

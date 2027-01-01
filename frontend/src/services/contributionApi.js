@@ -101,10 +101,16 @@ export function fetchCurrentUser(signal) {
 
 export function fetchMyContributions(params = {}, signal) {
   const qs = new URLSearchParams()
-  if (params.status) qs.set('status', params.status)
-  if (params.type) qs.set('type', params.type)
+  if (params.status && params.status !== 'all') qs.set('status', params.status)
+  if (params.type && params.type !== 'all') qs.set('type', params.type)
+  if (params.q?.trim()) qs.set('q', params.q.trim())
+  if (params.sort) qs.set('sort', params.sort)
   const query = qs.toString()
   return request(`/api/contributions/my${query ? `?${query}` : ''}`, { signal })
+}
+
+export function fetchMyContributionSummary(signal) {
+  return request('/api/contributions/my/summary', { signal })
 }
 
 export function fetchContributionById(id, signal) {

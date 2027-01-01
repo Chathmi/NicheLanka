@@ -56,7 +56,8 @@ Rules:
 | Method | Endpoint | Purpose |
 |---|---|---|
 | POST | `/api/contributions` | Submit a new destination or local service suggestion (or save as draft) |
-| GET | `/api/contributions/my` | View your own submissions (`?status=&type=` optional filters) |
+| GET | `/api/contributions/my/summary` | Get counts (`total`, `draft`, `pending`, `approved`, `rejected`, `approvalRate`) and recent updates |
+| GET | `/api/contributions/my` | List your own submissions (`?status=pending|draft|submitted|under_review|approved|rejected`, `?type=`, `?q=`, `?sort=`) with `summary` counts |
 | GET | `/api/contributions/:id` | View one of your own submissions |
 | PUT | `/api/contributions/:id` | Edit your own `draft` or `submitted` submission |
 | PATCH | `/api/contributions/:id/submit` | Validate and submit your own saved `draft` for review |

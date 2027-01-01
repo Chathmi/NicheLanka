@@ -8,10 +8,49 @@ const {
   CONTRIBUTOR_STATUSES,
   EDITABLE_STATUSES,
   isPlainObject,
+  cleanString,
+  escapeRegex,
   validateAndBuildPayload,
   sendValidationError,
   buildDuplicateNameTownFilter,
 } = require('../utils/contributionValidation');
+
+const PENDING_STATUSES = ['submitted', 'under_review'];
+const LIST_STATUS_FILTERS = [...ALL_STATUSES, 'pending'];
+const LIST_SORTS = {
+  updated: { updatedAt: -1 },
+  newest: { createdAt: -1 },
+  oldest: { createdAt: 1 },
+  name_asc: { 'payload.name': 1, updatedAt: -1 },
+};
+
+function buildSummaryFromDocs(docs) {
+  const counts = {
+    total: docs.length,
+    draft: 0,
+    submitted: 0,
+    under_review: 0,
+    pending: 0,
+    approved: 0,
+    rejected: 0,
+  };
+
+  for (const doc of docs) {
+    if (doc.status === 'draft') counts.draft += 1;
+    else if (doc.status === 'submitted') {
+      counts.submitted += 1;
+      counts.pending += 1;
+    } else if (doc.status === 'under_review') {
+      counts.under_review += 1;
+      counts.pending += 1;
+    } else if (doc.status === 'approved') counts.approved += 1;
+    else if (doc.status === 'rejected') counts.rejected += 1;
+  }
+
+  const reviewed = counts.approved + counts.rejected;
+  counts.approvalRate = reviewed > 0 ? Math.round((counts.approved / reviewed) * 100) : null;
+  return counts;
+}
 
 function serializeContribution(contribution) {
   return {
@@ -132,17 +171,51 @@ async function createContribution(req, res, next) {
   }
 }
 
-// GET /api/contributions/my?status=&type=
+// GET /api/contributions/my/summary
+async function getMyContributionSummary(req, res, next) {
+  try {
+    const docs = await Contribution.find({ user: req.user.id }).sort({ updatedAt: -1 });
+    const summary = buildSummaryFromDocs(docs);
+    const recentUpdates = docs
+      .filter((doc) => doc.status !== 'draft')
+      .slice(0, 5)
+      .map((doc) => ({
+        id: doc._id.toString(),
+        type: doc.type,
+        status: doc.status,
+        name: doc.payload?.name || 'Untitled submission',
+        town: doc.payload?.town || '',
+        moderatorNote: doc.moderatorNote || '',
+        updatedAt: doc.updatedAt,
+      }));
+
+    res.status(200).json({
+      success: true,
+      data: {
+        summary,
+        recentUpdates,
+      },
+    });
+  } catch (error) {
+    next(error);
+  }
+}
+
+// GET /api/contributions/my?status=&type=&q=&sort=
 async function listMyContributions(req, res, next) {
   try {
     const filter = { user: req.user.id };
 
     if (req.query.status) {
-      if (typeof req.query.status !== 'string' || !ALL_STATUSES.includes(req.query.status)) {
+      if (typeof req.query.status !== 'string' || !LIST_STATUS_FILTERS.includes(req.query.status)) {
         sendValidationError(res, 'Invalid status filter.');
         return;
       }
-      filter.status = req.query.status;
+      if (req.query.status === 'pending') {
+        filter.status = { $in: PENDING_STATUSES };
+      } else {
+        filter.status = req.query.status;
+      }
     }
 
     if (req.query.type) {
@@ -153,11 +226,30 @@ async function listMyContributions(req, res, next) {
       filter.type = req.query.type;
     }
 
-    const contributions = await Contribution.find(filter).sort({ updatedAt: -1 });
+    const search = cleanString(req.query.q, 80);
+    if (search) {
+      const rx = new RegExp(escapeRegex(search), 'i');
+      filter.$or = [
+        { 'payload.name': rx },
+        { 'payload.town': rx },
+        { 'payload.category': rx },
+        { moderatorNote: rx },
+      ];
+    }
+
+    const sortKey = typeof req.query.sort === 'string' ? req.query.sort : 'updated';
+    const sortSpec = LIST_SORTS[sortKey] || LIST_SORTS.updated;
+
+    const [contributions, allUserDocs] = await Promise.all([
+      Contribution.find(filter).sort(sortSpec),
+      Contribution.find({ user: req.user.id }).sort({ updatedAt: -1 }),
+    ]);
+
     res.status(200).json({
       success: true,
       data: {
         contributions: contributions.map(serializeContribution),
+        summary: buildSummaryFromDocs(allUserDocs),
       },
     });
   } catch (error) {
@@ -374,6 +466,7 @@ async function deleteMyContribution(req, res, next) {
 
 module.exports = {
   createContribution,
+  getMyContributionSummary,
   listMyContributions,
   getMyContributionById,
   updateMyContribution,
