@@ -1,6 +1,5 @@
 
 const express = require('express');
-const path = require('path');
 const cors = require('cors');
 const mongoose = require('mongoose');
 require('dotenv').config();
@@ -29,14 +28,6 @@ app.use('/api/contributions', contributionsRouter);
 
 const adminRouter = require('./routes/admin');
 app.use('/api/admin', adminRouter);
-
-app.use(express.static(path.join(__dirname, 'public')));
-
-function sendAdminPage(req, res) {
-  res.sendFile(path.join(__dirname, 'public', 'admin.html'));
-}
-
-app.get('/admin', sendAdminPage);
 
 app.use((req, res) => {
   res.status(404).json({
