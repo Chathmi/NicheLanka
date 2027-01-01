@@ -4,6 +4,35 @@ import { CONTRIBUTION_STATUSES, buildStatusClass, getPayloadValue } from './help
 
 const EMPTY_FILTERS = { status: '', type: '' }
 
+function SubmissionDetails({ payload }) {
+  const contact = payload.contactInfo || {}
+  const location = payload.location
+  const rows = [
+    ['Description', payload.description],
+    ['Directions', payload.directions],
+    ['Location', location && `${location.latitude}, ${location.longitude}`],
+    ['Activities', (payload.activities || []).join(', ')],
+    ['Facilities', (payload.facilities || []).join(', ')],
+    ['Best time', payload.bestTimeToVisit],
+    ['Entry fee', payload.entryFee],
+    ['Opening hours', payload.openingHours],
+    ['Contact', [contact.name, contact.phone, contact.email].filter(Boolean).join(' · ')],
+  ]
+  return (
+    <details>
+      <summary>View details</summary>
+      {rows.filter((row) => row[1]).map(([label, value]) => (
+        <p key={label}><strong>{label}:</strong> {value}</p>
+      ))}
+      {(payload.images || []).map((image) => (
+        <a key={image.url} href={image.url} target="_blank" rel="noreferrer">
+          <img src={image.url} alt={image.caption || 'Submitted photo'} width="96" />
+        </a>
+      ))}
+    </details>
+  )
+}
+
 export default function ContributionsSection({ active, refreshKey, showStatus }) {
   const [filters, setFilters] = useState(EMPTY_FILTERS)
   const [contributions, setContributions] = useState(null)
@@ -138,10 +167,13 @@ export default function ContributionsSection({ active, refreshKey, showStatus })
                 const draft = drafts[item.id]
                 return (
                   <tr key={item.id}>
-                    <td>{getPayloadValue(item.payload, ['title', 'name', 'subject'])}</td>
+                    <td>
+                      {getPayloadValue(item.payload, ['title', 'name', 'subject'])}
+                      <SubmissionDetails payload={item.payload || {}} />
+                    </td>
                     <td>{getPayloadValue(item.payload, ['category', 'type'])}</td>
                     <td>{getPayloadValue(item.payload, ['province', 'town', 'location'])}</td>
-                    <td>{item.user}</td>
+                    <td>{item.submitter || item.user}</td>
                     <td className={buildStatusClass(item.status)}>{item.status}</td>
                     <td>
                       <div className="action-inline">

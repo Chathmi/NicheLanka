@@ -1,6 +1,10 @@
+import { getCurrentUser } from './session'
+
 const BASE = import.meta.env.VITE_API_URL || ''
 const TOKEN_KEY = 'nl_token'
-const LOCAL_DRAFT_KEY = 'nl_contribution_draft'
+const GUEST_DRAFT_KEY = 'nl_contribution_draft:guest'
+// One autosaved draft per account, so people sharing a computer don't see each other's
+const draftKey = () => `nl_contribution_draft:${getCurrentUser()?.id || 'guest'}`
 
 export function getAuthToken() {
   try {
@@ -28,7 +32,7 @@ export function clearAuthToken() {
 
 export function loadLocalDraft() {
   try {
-    const raw = window.localStorage.getItem(LOCAL_DRAFT_KEY)
+    const raw = window.localStorage.getItem(draftKey())
     if (!raw) return null
     const parsed = JSON.parse(raw)
     if (!parsed || typeof parsed !== 'object' || !parsed.values) return null
@@ -41,7 +45,7 @@ export function loadLocalDraft() {
 export function saveLocalDraft(values) {
   try {
     const savedAt = new Date().toISOString()
-    window.localStorage.setItem(LOCAL_DRAFT_KEY, JSON.stringify({ values, savedAt }))
+    window.localStorage.setItem(draftKey(), JSON.stringify({ values, savedAt }))
     return savedAt
   } catch {
     return null
@@ -50,7 +54,15 @@ export function saveLocalDraft(values) {
 
 export function clearLocalDraft() {
   try {
-    window.localStorage.removeItem(LOCAL_DRAFT_KEY)
+    window.localStorage.removeItem(draftKey())
+  } catch {
+    // Ignore storage access errors
+  }
+}
+
+export function clearGuestDraft() {
+  try {
+    window.localStorage.removeItem(GUEST_DRAFT_KEY)
   } catch {
     // Ignore storage access errors
   }
