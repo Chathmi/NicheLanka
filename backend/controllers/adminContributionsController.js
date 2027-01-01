@@ -1,6 +1,7 @@
 const mongoose = require('mongoose');
 const Contribution = require('../models/Contribution');
 const { writeAuditLog } = require('../utils/auditLog');
+const { syncContributionAttraction } = require('../utils/publishContribution');
 const { sendError } = require('../utils/sendError');
 
 const CONTRIBUTION_STATUSES = [
@@ -77,6 +78,17 @@ async function updateContribution(req, res, next) {
     contribution.status = status;
     if (moderatorNote !== undefined) {
       contribution.moderatorNote = moderatorNote;
+    }
+    // publish first, so a contribution is never marked approved if publishing fails
+    try {
+      await syncContributionAttraction(contribution, status);
+    }
+    catch (error) {
+      if (error.name === 'ValidationError') {
+        sendError(res, 400, 'VALIDATION_ERROR', 'This submission is missing details needed to publish it.');
+        return;
+      }
+      throw error;
     }
     await contribution.save();
 

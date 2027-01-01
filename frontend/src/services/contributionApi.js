@@ -1,0 +1,142 @@
+const BASE = import.meta.env.VITE_API_URL || ''
+const TOKEN_KEY = 'nl_token'
+const LOCAL_DRAFT_KEY = 'nl_contribution_draft'
+
+export function getAuthToken() {
+  try {
+    return window.localStorage.getItem(TOKEN_KEY) || ''
+  } catch {
+    return ''
+  }
+}
+
+export function setAuthToken(token) {
+  try {
+    if (token) {
+      window.localStorage.setItem(TOKEN_KEY, token)
+    } else {
+      window.localStorage.removeItem(TOKEN_KEY)
+    }
+  } catch {
+    // Ignore storage access errors (e.g. private mode restrictions)
+  }
+}
+
+export function clearAuthToken() {
+  setAuthToken('')
+}
+
+export function loadLocalDraft() {
+  try {
+    const raw = window.localStorage.getItem(LOCAL_DRAFT_KEY)
+    if (!raw) return null
+    const parsed = JSON.parse(raw)
+    if (!parsed || typeof parsed !== 'object' || !parsed.values) return null
+    return parsed
+  } catch {
+    return null
+  }
+}
+
+export function saveLocalDraft(values) {
+  try {
+    const savedAt = new Date().toISOString()
+    window.localStorage.setItem(LOCAL_DRAFT_KEY, JSON.stringify({ values, savedAt }))
+    return savedAt
+  } catch {
+    return null
+  }
+}
+
+export function clearLocalDraft() {
+  try {
+    window.localStorage.removeItem(LOCAL_DRAFT_KEY)
+  } catch {
+    // Ignore storage access errors
+  }
+}
+
+async function request(path, { method = 'GET', body, signal, auth = true } = {}) {
+  const headers = {}
+  if (body !== undefined) {
+    headers['Content-Type'] = 'application/json'
+  }
+  if (auth) {
+    const token = getAuthToken()
+    if (token) {
+      headers.Authorization = `Bearer ${token}`
+    }
+  }
+
+  const res = await fetch(`${BASE}${path}`, {
+    method,
+    headers,
+    body: body !== undefined ? JSON.stringify(body) : undefined,
+    signal,
+  })
+
+  const json = await res.json().catch(() => null)
+  if (!res.ok || !json?.success) {
+    const error = new Error(json?.error?.message || 'Something went wrong. Please try again.')
+    error.code = json?.error?.code || 'REQUEST_FAILED'
+    error.status = res.status
+    error.fields = json?.error?.fields || null
+    throw error
+  }
+  return json.data
+}
+
+export function loginContributor({ email, password }, signal) {
+  return request('/api/auth/login', {
+    method: 'POST',
+    body: { email, password },
+    signal,
+    auth: false,
+  })
+}
+
+export function fetchCurrentUser(signal) {
+  return request('/api/auth/me', { signal })
+}
+
+export function fetchMyContributions(params = {}, signal) {
+  const qs = new URLSearchParams()
+  if (params.status) qs.set('status', params.status)
+  if (params.type) qs.set('type', params.type)
+  const query = qs.toString()
+  return request(`/api/contributions/my${query ? `?${query}` : ''}`, { signal })
+}
+
+export function fetchContributionById(id, signal) {
+  return request(`/api/contributions/${encodeURIComponent(id)}`, { signal })
+}
+
+export function createContribution({ type, status, payload }, signal) {
+  return request('/api/contributions', {
+    method: 'POST',
+    body: { type, status, payload },
+    signal,
+  })
+}
+
+export function updateContribution(id, { type, status, payload }, signal) {
+  return request(`/api/contributions/${encodeURIComponent(id)}`, {
+    method: 'PUT',
+    body: { type, status, payload },
+    signal,
+  })
+}
+
+export function submitContributionDraft(id, signal) {
+  return request(`/api/contributions/${encodeURIComponent(id)}/submit`, {
+    method: 'PATCH',
+    signal,
+  })
+}
+
+export function deleteContribution(id, signal) {
+  return request(`/api/contributions/${encodeURIComponent(id)}`, {
+    method: 'DELETE',
+    signal,
+  })
+}
