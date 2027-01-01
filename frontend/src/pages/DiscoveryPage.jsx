@@ -76,6 +76,9 @@ export default function DiscoveryPage() {
               Authentic places vetted for safety, beauty, and local culture.
             </p>
           </div>
+          <Link to="/contributions" className="rounded-xl border border-current px-5 py-3 text-sm font-bold">
+              Suggest a place
+            </Link>
           {(role === 'admin' || role === 'contributor') && (
             <Link to="/attractions/new" className="rounded-xl bg-emerald px-5 py-3 text-sm font-bold text-white">
               Add attraction

@@ -9,7 +9,7 @@ import {
   validateContributionForm,
 } from '../components/contributions/contributionConstants'
 import {
-  clearAuthToken,
+  clearGuestDraft,
   clearLocalDraft,
   createContribution,
   deleteContribution,
@@ -19,10 +19,10 @@ import {
   loadLocalDraft,
   loginContributor,
   saveLocalDraft,
-  setAuthToken,
   submitContributionDraft,
   updateContribution,
 } from '../services/contributionApi'
+import { clearSession, saveSession, saveUser } from '../services/session'
 
 export default function ContributionsPage() {
   const [activeTab, setActiveTab] = useState('form')
@@ -104,12 +104,14 @@ export default function ContributionsPage() {
     const controller = new AbortController()
     fetchCurrentUser(controller.signal)
       .then((data) => {
+        saveUser(data.user)
         setUser(data.user)
         loadSubmissions()
       })
-      .catch(() => {
+      .catch((error) => {
         if (controller.signal.aborted) return // the page re-ran the effect; not a login failure
-        clearAuthToken()
+        if (error.status !== 401 && error.status !== 403) return // server offline: keep the session
+        clearSession()
         setUser(null)
       })
       .finally(() => setAuthLoading(false))
@@ -122,7 +124,15 @@ export default function ContributionsPage() {
     setLoginBusy(true)
     try {
       const data = await loginContributor({ email: loginEmail, password: loginPassword })
-      setAuthToken(data.token)
+      saveSession(data.token, data.user)
+      // Move what was typed while signed out to this account, or restore this account's draft
+      if (formValues.name || formValues.town || formValues.description) {
+        saveLocalDraft(formValues)
+      } else {
+        const saved = loadLocalDraft()
+        if (saved) setFormValues({ ...INITIAL_FORM_VALUES, ...saved.values })
+      }
+      clearGuestDraft()
       setUser(data.user)
       setLoginPassword('')
       setShowSignIn(false)
@@ -136,8 +146,11 @@ export default function ContributionsPage() {
   }
 
   const handleLogout = () => {
-    clearAuthToken()
+    clearSession()
     setUser(null)
+    setFormValues(INITIAL_FORM_VALUES)
+    setFormErrors({})
+    setAutoSavedLabel('')
     setSubmissions([])
     setSummary(null)
     setEditingId(null)

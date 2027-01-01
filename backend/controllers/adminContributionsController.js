@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const User = require('../models/User');
 const Contribution = require('../models/Contribution');
 const { writeAuditLog } = require('../utils/auditLog');
 const { syncContributionAttraction } = require('../utils/publishContribution');
@@ -19,10 +20,13 @@ async function listContributions(req, res, next) {
     }
 
     const contributions = await Contribution.find(filter).sort({ createdAt: -1 });
+    const users = await User.find({ _id: { $in: contributions.map((c) => c.user) } });
+    const names = new Map(users.map((u) => [u._id.toString(), `${u.name} (${u.email})`]));
     const safeContributions = contributions.map(function (contribution) {
       return {
         id: contribution._id.toString(),
         user: contribution.user.toString(),
+        submitter: names.get(contribution.user.toString()) || null,
         type: contribution.type,
         status: contribution.status,
         payload: contribution.payload,
