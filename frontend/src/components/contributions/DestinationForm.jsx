@@ -421,7 +421,7 @@ export default function DestinationForm({
           </div>
           <p className="mt-1 text-xs text-charcoal/55 dark:text-white/50">
             {isService
-              ? 'Provide a phone number or email so travellers and moderators can verify the service.'
+              ? 'Provide a phone number or email. If approved, the contact name, phone and email are shown publicly, so get that person’s permission first.'
               : 'Optional contact details for a caretaker, local guide, or community association.'}
           </p>
 
