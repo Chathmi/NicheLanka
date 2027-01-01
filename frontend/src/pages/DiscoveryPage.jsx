@@ -76,6 +76,9 @@ export default function DiscoveryPage() {
               Authentic places vetted for safety, beauty, and local culture.
             </p>
           </div>
+          <Link to="/services" className="text-sm font-bold underline">
+            Local services
+          </Link>
           <Link to="/contributions" className="rounded-xl border border-current px-5 py-3 text-sm font-bold">
               Suggest a place
             </Link>

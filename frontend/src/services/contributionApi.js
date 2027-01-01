@@ -98,6 +98,10 @@ async function request(path, { method = 'GET', body, signal, auth = true } = {})
   return json.data
 }
 
+export function fetchApprovedServices(signal) {
+  return request('/api/contributions/services', { signal, auth: false })
+}
+
 export function loginContributor({ email, password }, signal) {
   return request('/api/auth/login', {
     method: 'POST',

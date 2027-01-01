@@ -110,6 +110,29 @@ async function checkForDuplicateSubmission({ userId, type, payload, excludeId = 
   return null;
 }
 
+// GET /api/contributions/services  (public) approved local services only
+async function listApprovedServices(req, res, next) {
+  try {
+    const docs = await Contribution.find({ type: 'service', status: 'approved' }).sort({ updatedAt: -1 });
+    // Pick fields one by one so the user id and moderator note never become public
+    const services = docs.map(({ _id, payload = {} }) => ({
+      id: _id.toString(),
+      name: payload.name,
+      description: payload.description,
+      town: payload.town,
+      category: payload.category,
+      openingHours: payload.openingHours,
+      price: payload.entryFee,
+      directions: payload.directions,
+      images: payload.images || [],
+      contact: payload.contactInfo || {},
+    }));
+    res.status(200).json({ success: true, data: { services } });
+  } catch (error) {
+    next(error);
+  }
+}
+
 // POST /api/contributions
 async function createContribution(req, res, next) {
   try {
@@ -465,6 +488,7 @@ async function deleteMyContribution(req, res, next) {
 }
 
 module.exports = {
+  listApprovedServices,
   createContribution,
   getMyContributionSummary,
   listMyContributions,

@@ -55,6 +55,7 @@ Rules:
 
 | Method | Endpoint | Purpose |
 |---|---|---|
+| GET | `/api/contributions/services` | Public list of approved local services |
 | POST | `/api/contributions` | Submit a new destination or local service suggestion (or save as draft) |
 | GET | `/api/contributions/my/summary` | Get counts (`total`, `draft`, `pending`, `approved`, `rejected`, `approvalRate`) and recent updates |
 | GET | `/api/contributions/my` | List your own submissions (`?status=pending|draft|submitted|under_review|approved|rejected`, `?type=`, `?q=`, `?sort=`) with `summary` counts |

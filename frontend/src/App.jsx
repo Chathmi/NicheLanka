@@ -3,6 +3,7 @@ import AttractionDetailPage from './pages/AttractionDetailPage.jsx'
 import AttractionFormPage from './pages/AttractionFormPage.jsx'
 import DiscoveryPage from './pages/DiscoveryPage.jsx'
 import AdminPage from './pages/admin/AdminPage.jsx'
+import ServicesPage from './pages/ServicesPage.jsx'
 import ContributionsPage from './pages/ContributionsPage.jsx'
 
 // Other members will add their own routes here too (home, login, reviews...).
@@ -16,6 +17,7 @@ export default function App() {
       <Route path="/attractions/:id/edit" element={<AttractionFormPage />} />
       <Route path="/attractions/:id" element={<AttractionDetailPage />} />
       <Route path="/contributions" element={<ContributionsPage />} />
+      <Route path="/services" element={<ServicesPage />} />
       <Route path="/admin" element={<AdminPage />} />
     </Routes>
   )
