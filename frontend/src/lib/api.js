@@ -2,7 +2,7 @@
 const BASE = import.meta.env.VITE_API_URL || '' // empty = use the Vite proxy in development
 
 async function request(path, options = {}) {
-  const token = localStorage.getItem('token') // set by the login page (auth teammate)
+  const token = localStorage.getItem('nl_token') || localStorage.getItem('nl_admin_token') // contributor or admin login
   const res = await fetch(`${BASE}/api${path}`, {
     ...options,
     headers: {

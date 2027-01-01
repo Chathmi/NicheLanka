@@ -6,25 +6,25 @@ const {
   createAttraction,
   updateAttraction,
   deleteAttraction,
+  listPendingAttractions,
+  setAttractionStatus,
 } = require('../controllers/attractionManageController');
+const { requireAuth } = require('../middleware/auth');
 const requireRole = require('../middleware/requireRole');
 
 const router = express.Router();
 
-// TEMPORARY: lets you test create/edit before real login exists. Remove when auth is merged.
-if (process.env.DEV_FAKE_AUTH === 'true') {
-  router.use(require('../middleware/devAuth'));
-}
-
 router.get('/', listAttractions);
 // Literal routes must stay ABOVE '/:id'
 router.get('/filters', getFilterOptions);
+router.get('/pending', requireAuth, requireRole('admin'), listPendingAttractions);
 router.get('/:id', getAttraction);
 
 // Content management
-router.get('/:id/edit', requireRole('admin', 'contributor'), getAttractionForEdit);
-router.post('/', requireRole('admin', 'contributor'), createAttraction);
-router.put('/:id', requireRole('admin', 'contributor'), updateAttraction);
-router.delete('/:id', requireRole('admin'), deleteAttraction);
+router.get('/:id/edit', requireAuth, requireRole('admin', 'contributor'), getAttractionForEdit);
+router.post('/', requireAuth, requireRole('admin', 'contributor'), createAttraction);
+router.put('/:id', requireAuth, requireRole('admin', 'contributor'), updateAttraction);
+router.patch('/:id/status', requireAuth, requireRole('admin'), setAttractionStatus);
+router.delete('/:id', requireAuth, requireRole('admin'), deleteAttraction);
 
 module.exports = router;
