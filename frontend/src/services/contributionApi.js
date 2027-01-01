@@ -149,6 +149,10 @@ export function updateContribution(id, { type, status, payload }, signal) {
   })
 }
 
+export function submitRevision(id, payload) {
+  return request(`/api/contributions/${encodeURIComponent(id)}/revision`, { method: 'PUT', body: { payload } })
+}
+
 export function submitContributionDraft(id, signal) {
   return request(`/api/contributions/${encodeURIComponent(id)}/submit`, {
     method: 'PATCH',

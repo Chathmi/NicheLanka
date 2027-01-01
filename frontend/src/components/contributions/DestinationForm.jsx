@@ -33,6 +33,7 @@ export default function DestinationForm({
   values,
   errors = {},
   editingId = null,
+  isRevision = false,
   submittingMode = null,
   autoSavedLabel = '',
   onChange,
@@ -503,6 +504,7 @@ export default function DestinationForm({
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
+            {!isRevision && (
             <button
               type="button"
               onClick={onSaveDraft}
@@ -512,6 +514,7 @@ export default function DestinationForm({
               <ContributionIcon name="bookmark" className="size-4" />
               {submittingMode === 'draft' ? 'Saving...' : 'Save as draft'}
             </button>
+            )}
             <button
               type="submit"
               disabled={isBusy}

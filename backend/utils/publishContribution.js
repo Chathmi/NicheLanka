@@ -30,4 +30,16 @@ async function syncContributionAttraction(contribution, status) {
   return attraction.save();
 }
 
-module.exports = { syncContributionAttraction };
+// Copies only what the contributor changed, so other edits made by an admin are kept.
+async function applyRevisionToAttraction(contribution, nextPayload) {
+  if (contribution.type !== 'attraction') return null;
+  const attraction = await Attraction.findOne({ sourceContribution: contribution._id });
+  if (!attraction) return null;
+  const before = contribution.payload || {};
+  for (const key of FIELDS) {
+    if (JSON.stringify(before[key]) !== JSON.stringify(nextPayload[key])) attraction[key] = nextPayload[key];
+  }
+  return attraction.save();
+}
+
+module.exports = { syncContributionAttraction, applyRevisionToAttraction };

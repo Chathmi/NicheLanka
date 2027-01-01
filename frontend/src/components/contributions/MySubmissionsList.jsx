@@ -29,6 +29,7 @@ export default function MySubmissionsList({
   submittingDraftId = null,
   onRetry,
   onEdit,
+  onProposeChange,
   onSubmitDraft,
   onReviseRejected,
   onDelete,
@@ -338,6 +339,25 @@ export default function MySubmissionsList({
                             <ContributionIcon name="edit" className="size-3.5" />
                             Revise & resubmit
                           </button>
+                        )}
+
+                        {item.status === 'approved' && (
+                          <>
+                            {item.revision && (
+                              <span className="text-xs font-bold">
+                                {item.revision.status === 'pending'
+                                  ? 'Change waiting for review'
+                                  : `Change not accepted${item.revision.note ? `: ${item.revision.note}` : ''}`}
+                              </span>
+                            )}
+                            <button
+                              type="button"
+                              onClick={() => onProposeChange(item)}
+                              className="rounded-xl border border-charcoal/15 px-3.5 py-2 text-xs font-bold dark:border-white/15"
+                            >
+                              Propose changes
+                            </button>
+                          </>
                         )}
 
                         {status.canEdit && (

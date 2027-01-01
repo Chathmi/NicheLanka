@@ -63,6 +63,8 @@ Rules:
 | PUT | `/api/contributions/:id` | Edit your own `draft` or `submitted` submission |
 | PATCH | `/api/contributions/:id/submit` | Validate and submit your own saved `draft` for review |
 | DELETE | `/api/contributions/:id` | Delete your own `draft` submission |
+| PUT | `/api/contributions/:id/revision` | Propose a change to your own approved content |
+| PATCH | `/api/admin/contributions/:id/revision` | Admin: approve or reject the proposed change |
 
 Rules:
 - New submissions default to `submitted` status (or `draft` when saved before finishing).

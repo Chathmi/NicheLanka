@@ -121,6 +121,13 @@ export function updateContribution(id, body) {
   });
 }
 
+export function reviewRevision(id, body) {
+  return adminRequest('/api/admin/contributions/' + encodeURIComponent(id) + '/revision', {
+    method: 'PATCH',
+    body: body
+  });
+}
+
 export function listInquiries(filters) {
   return adminRequest('/api/admin/inquiries' + buildQuery(filters));
 }
