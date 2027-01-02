@@ -39,6 +39,9 @@ export default function LoginPage() {
       <main className="mx-auto max-w-md space-y-4 px-4 py-16 text-center">
         <p>You are logged in as <strong>{user.name}</strong>.</p>
         <Link to="/" className="block font-bold underline">Explore destinations</Link>
+        {user.role === 'admin' && (
+          <Link to="/admin" className="block font-bold underline">Open admin console</Link>
+        )}
         <button type="button" onClick={logout} className="rounded-xl border border-current px-5 py-3 font-bold">Log out</button>
       </main>
     )

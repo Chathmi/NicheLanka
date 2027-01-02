@@ -97,6 +97,11 @@ export default function DiscoveryPage() {
               Add attraction
             </Link>
           )}
+          {role === 'admin' && (
+            <Link to="/admin" className="rounded-xl border border-current px-5 py-3 text-sm font-bold">
+              Admin panel
+            </Link>
+          )}
           <label className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-charcoal/45 dark:text-white/45">
             Sort by
             <select
