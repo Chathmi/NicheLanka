@@ -31,3 +31,4 @@ export const fetchProfile = () => request('/api/auth/profile', { auth: true }).t
 export const updateProfile = (name) => request('/api/auth/profile', { method: 'PUT', auth: true, body: { name } }).then((d) => d.user)
 export const changePassword = (currentPassword, newPassword) =>
   request('/api/auth/password', { method: 'PUT', auth: true, body: { currentPassword, newPassword } })
+export const sendInquiry = (data) => request('/api/inquiries', { method: 'POST', body: data })
