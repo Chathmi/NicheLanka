@@ -24,6 +24,10 @@ app.use('/api/auth', authRouter);
 app.use('/api/attractions', require('./routes/attractionRoutes'));
 
 app.use('/api/uploads', require('./routes/uploads'));
+
+app.use('/api/reviews', require('./routes/reviewRoutes'));
+app.use('/api/favorites', require('./routes/favoriteRoutes'));
+
 app.use(
   '/uploads',
   express.static(require('./utils/uploadPaths').UPLOAD_DIR, {
