@@ -41,27 +41,35 @@ export default function AttractionFormPage() {
     }
   }
 
-  if (loading) return <p className="p-8">Loading…</p>
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-slate-50 p-8 text-charcoal dark:bg-slate-950 dark:text-white">
+        Loading…
+      </div>
+    )
+  }
 
   return (
-    <main className="mx-auto max-w-3xl px-4 py-8">
-      <Link to="/attractions" className="text-sm font-medium text-lagoon underline">
-        All attractions
-      </Link>
-      <h1 className="mb-6 mt-2 font-display text-3xl font-extrabold">{isEdit ? 'Edit attraction' : 'Add an attraction'}</h1>
-      {error && (
-        <p role="alert" className="mb-4 rounded-lg bg-red-50 p-3 text-red-800 ring-1 ring-red-200">
-          {error}
-        </p>
-      )}
-      {(!isEdit || initial) && (
-        <AttractionForm initial={initial || undefined} onSubmit={handleSubmit} submitLabel={isEdit ? 'Save changes' : 'Add attraction'} />
-      )}
-      {isEdit && initial && (
-        <button type="button" onClick={handleDelete} className="mt-8 text-sm text-red-700 underline">
-          Delete this attraction
-        </button>
-      )}
-    </main>
+    <div className="min-h-screen bg-slate-50 text-charcoal dark:bg-slate-950 dark:text-white">
+      <main className="mx-auto max-w-3xl px-4 py-8">
+        <Link to="/attractions" className="text-sm font-medium text-lagoon underline dark:text-emerald-300">
+          All attractions
+        </Link>
+        <h1 className="mb-6 mt-2 font-display text-3xl font-extrabold">{isEdit ? 'Edit attraction' : 'Add an attraction'}</h1>
+        {error && (
+          <p role="alert" className="mb-4 rounded-lg bg-red-50 p-3 text-red-800 ring-1 ring-red-200 dark:bg-rose-950/50 dark:text-rose-200 dark:ring-rose-400/30">
+            {error}
+          </p>
+        )}
+        {(!isEdit || initial) && (
+          <AttractionForm initial={initial || undefined} onSubmit={handleSubmit} submitLabel={isEdit ? 'Save changes' : 'Add attraction'} />
+        )}
+        {isEdit && initial && (
+          <button type="button" onClick={handleDelete} className="mt-8 text-sm text-red-700 underline dark:text-rose-300">
+            Delete this attraction
+          </button>
+        )}
+      </main>
+    </div>
   )
 }
