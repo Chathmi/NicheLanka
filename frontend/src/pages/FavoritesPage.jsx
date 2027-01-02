@@ -59,7 +59,7 @@ export default function FavoritesPage() {
         </div>
 
         {!loggedIn ? (
-          empty('Log in to see your saved places', 'Your wishlist is tied to your account so it is there on every device.', 'Log in', '/contributions')
+          empty('Log in to see your saved places', 'Your wishlist is tied to your account so it is there on every device.', 'Log in', '/login')
         ) : error ? (
           <p role="alert" className="mt-8 font-semibold text-rose-600">{error}</p>
         ) : loading ? (
