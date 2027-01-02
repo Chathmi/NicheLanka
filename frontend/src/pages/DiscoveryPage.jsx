@@ -80,40 +80,25 @@ export default function DiscoveryPage() {
               Authentic places vetted for safety, beauty, and local culture.
             </p>
           </div>
-          <Link to="/account" className="text-sm font-bold underline">
-            Account
-          </Link>
-          <Link to="/favorites" className="text-sm font-bold underline">
-            Saved places
-          </Link>
-          <Link to="/services" className="text-sm font-bold underline">
-            Local services
-          </Link>
-          <Link to="/contributions" className="rounded-xl border border-current px-5 py-3 text-sm font-bold">
-              Suggest a place
-            </Link>
-          {(role === 'admin' || role === 'contributor') && (
-            <Link to="/attractions/new" className="rounded-xl bg-emerald px-5 py-3 text-sm font-bold text-white">
-              Add attraction
-            </Link>
-          )}
-          {role === 'admin' && (
-            <Link to="/admin" className="rounded-xl border border-current px-5 py-3 text-sm font-bold">
-              Admin panel
-            </Link>
-          )}
-          <label className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-charcoal/45 dark:text-white/45">
-            Sort by
-            <select
-              className="rounded-lg border border-charcoal/15 bg-white px-3 py-2 text-sm font-semibold normal-case tracking-normal text-charcoal outline-none dark:border-white/15 dark:bg-slate-900 dark:text-white"
-              value={filters.sort}
-              onChange={(e) => update({ sort: e.target.value })}
-            >
-              {SORT_OPTIONS.map((o) => (
-                <option key={o.value} value={o.value}>{o.label}</option>
-              ))}
-            </select>
-          </label>
+          <div className="flex flex-wrap items-center gap-4">
+            {(role === 'admin' || role === 'contributor') && (
+              <Link to="/attractions/new" className="rounded-xl bg-emerald px-5 py-3 text-sm font-bold text-white">
+                Add attraction
+              </Link>
+            )}
+            <label className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-charcoal/45 dark:text-white/45">
+              Sort by
+              <select
+                className="rounded-lg border border-charcoal/15 bg-white px-3 py-2 text-sm font-semibold normal-case tracking-normal text-charcoal outline-none dark:border-white/15 dark:bg-slate-900 dark:text-white"
+                value={filters.sort}
+                onChange={(e) => update({ sort: e.target.value })}
+              >
+                {SORT_OPTIONS.map((o) => (
+                  <option key={o.value} value={o.value}>{o.label}</option>
+                ))}
+              </select>
+            </label>
+          </div>
         </div>
 
         {error ? (
