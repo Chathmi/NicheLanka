@@ -27,6 +27,7 @@ app.use('/api/uploads', require('./routes/uploads'));
 
 app.use('/api/reviews', require('./routes/reviewRoutes'));
 app.use('/api/favorites', require('./routes/favoriteRoutes'));
+app.use('/api/inquiries', require('./routes/inquiries'));
 
 app.use(
   '/uploads',

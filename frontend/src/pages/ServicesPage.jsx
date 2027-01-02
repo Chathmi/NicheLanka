@@ -25,6 +25,7 @@ export default function ServicesPage() {
       <main className="mx-auto max-w-5xl space-y-6 px-5 py-10">
         <Link to="/attractions" className="text-sm font-bold underline">Back to destinations</Link>
         <h1 className="font-display text-3xl font-bold">Local services</h1>
+        <Link to="/contact" className="inline-block text-sm font-bold underline">Send an inquiry</Link>
         <input
           type="search"
           value={search}

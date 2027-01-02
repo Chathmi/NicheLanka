@@ -137,6 +137,7 @@ export default function AttractionDetailPage() {
       </div>
 
       <LocalServices services={a.localServices} />
+      <Link to={`/contact?attraction=${id}`} className="inline-block font-medium text-lagoon underline">Send an inquiry about this place</Link>
 
       {a.status === 'approved' && (
         <div className="dark:rounded-3xl dark:bg-slate-900 dark:p-6 dark:text-white">
