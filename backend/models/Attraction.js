@@ -25,6 +25,11 @@ const attractionSchema = new mongoose.Schema(
         address: { type: String, trim: true },
       },
     ],
+    bestTimeToVisit: { type: String, trim: true },
+    entryFee: { type: String, trim: true },
+    openingHours: { type: String, trim: true },
+    // set when published from a community contribution (prevents publishing twice)
+    sourceContribution: { type: mongoose.Schema.Types.ObjectId, ref: 'Contribution', unique: true, sparse: true },
     createdBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
     featured: { type: Boolean, default: false },
     // maintained by the reviews module; used here for "Highest rated" sorting and card display

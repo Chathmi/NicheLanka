@@ -33,6 +33,7 @@ export default function DestinationForm({
   values,
   errors = {},
   editingId = null,
+  isRevision = false,
   submittingMode = null,
   autoSavedLabel = '',
   onChange,
@@ -421,7 +422,7 @@ export default function DestinationForm({
           </div>
           <p className="mt-1 text-xs text-charcoal/55 dark:text-white/50">
             {isService
-              ? 'Provide a phone number or email so travellers and moderators can verify the service.'
+              ? 'Provide a phone number or email. If approved, the contact name, phone and email are shown publicly, so get that person’s permission first.'
               : 'Optional contact details for a caretaker, local guide, or community association.'}
           </p>
 
@@ -503,6 +504,7 @@ export default function DestinationForm({
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
+            {!isRevision && (
             <button
               type="button"
               onClick={onSaveDraft}
@@ -512,6 +514,7 @@ export default function DestinationForm({
               <ContributionIcon name="bookmark" className="size-4" />
               {submittingMode === 'draft' ? 'Saving...' : 'Save as draft'}
             </button>
+            )}
             <button
               type="submit"
               disabled={isBusy}

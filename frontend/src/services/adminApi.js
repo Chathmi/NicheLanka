@@ -121,6 +121,13 @@ export function updateContribution(id, body) {
   });
 }
 
+export function reviewRevision(id, body) {
+  return adminRequest('/api/admin/contributions/' + encodeURIComponent(id) + '/revision', {
+    method: 'PATCH',
+    body: body
+  });
+}
+
 export function listInquiries(filters) {
   return adminRequest('/api/admin/inquiries' + buildQuery(filters));
 }
@@ -134,4 +141,15 @@ export function updateInquiry(id, body) {
 
 export function listAuditLogs(filters) {
   return adminRequest('/api/admin/audit-logs' + buildQuery(filters));
+}
+
+export function listPendingAttractions() {
+  return adminRequest('/api/attractions/pending');
+}
+
+export function setAttractionStatus(id, status) {
+  return adminRequest('/api/attractions/' + encodeURIComponent(id) + '/status', {
+    method: 'PATCH',
+    body: { status: status }
+  });
 }

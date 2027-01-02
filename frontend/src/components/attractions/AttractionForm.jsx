@@ -1,6 +1,7 @@
 import { useState } from 'react'
+import { uploadImage } from '../../services/uploadApi'
 
-const CATEGORIES = ['Nature', 'Cultural', 'Historical', 'Community Experience', 'Adventure', 'Food & Craft']
+const CATEGORIES = ['Nature', 'Cultural', 'Historical', 'Coastal & Beach', 'Community Experience', 'Adventure', 'Food & Crafts', 'Wellness & Eco', 'Local Service']
 const SERVICE_TYPES = [
   { value: 'guide', label: 'Local guide' },
   { value: 'homestay', label: 'Homestay' },
@@ -21,9 +22,12 @@ function toFormState(a = {}) {
     activities: (a.activities || []).join(', '),
     facilities: (a.facilities || []).join(', '),
     directions: a.directions || '',
+    bestTimeToVisit: a.bestTimeToVisit || '',
+    entryFee: a.entryFee || '',
+    openingHours: a.openingHours || '',
     latitude: a.location?.latitude ?? '',
     longitude: a.location?.longitude ?? '',
-    images: a.images?.length ? a.images.map((i) => ({ url: i.url, caption: i.caption || '' })) : [{ url: '', caption: '' }],
+    images: a.images?.length ? a.images.map((i) => ({ url: i.url, caption: i.caption || '' })) : [],
     localServices: (a.localServices || []).map((s) => ({ ...emptyService, ...s })),
   }
 }
@@ -36,6 +40,25 @@ export default function AttractionForm({ initial, onSubmit, submitLabel = 'Save 
   const [errors, setErrors] = useState({})
   const [saving, setSaving] = useState(false)
   const [serverError, setServerError] = useState('')
+  const [uploading, setUploading] = useState(false)
+  const [uploadError, setUploadError] = useState('')
+
+  async function handleFiles(event) {
+    const files = [...event.target.files]
+    event.target.value = '' // lets the same file be chosen again
+    setUploadError('')
+    setUploading(true)
+    try {
+      for (const file of files.slice(0, 10 - form.images.length)) {
+        const url = await uploadImage(file)
+        setForm((f) => ({ ...f, images: [...f.images, { url, caption: '' }] }))
+      }
+    } catch (err) {
+      setUploadError(err.message)
+    } finally {
+      setUploading(false)
+    }
+  }
 
   const set = (field) => (e) => setForm((f) => ({ ...f, [field]: e.target.value }))
 
@@ -58,7 +81,6 @@ export default function AttractionForm({ initial, onSubmit, submitLabel = 'Save 
     if (hasLat !== hasLng) e.latitude = 'Enter both latitude and longitude, or leave both empty.'
     if (hasLat && (Number.isNaN(Number(form.latitude)) || Math.abs(Number(form.latitude)) > 90)) e.latitude = 'Latitude must be between -90 and 90.'
     if (hasLng && (Number.isNaN(Number(form.longitude)) || Math.abs(Number(form.longitude)) > 180)) e.longitude = 'Longitude must be between -180 and 180.'
-    if (form.images.some((i) => i.url.trim() && !/^https?:\/\//i.test(i.url.trim()))) e.images = 'Image links must start with http:// or https://'
     return e
   }
 
@@ -76,9 +98,12 @@ export default function AttractionForm({ initial, onSubmit, submitLabel = 'Save 
       town: form.town,
       category: form.category,
       directions: form.directions,
+      bestTimeToVisit: form.bestTimeToVisit,
+      entryFee: form.entryFee,
+      openingHours: form.openingHours,
       activities: splitList(form.activities),
       facilities: splitList(form.facilities),
-      images: form.images.filter((i) => i.url.trim()),
+      images: form.images,
       localServices: form.localServices.filter((s) => s.name.trim()),
     }
     if (form.latitude !== '') payload.location = { latitude: Number(form.latitude), longitude: Number(form.longitude) }
@@ -150,6 +175,20 @@ export default function AttractionForm({ initial, onSubmit, submitLabel = 'Save 
           How to get there
           <textarea rows={3} className={input} value={form.directions} onChange={set('directions')} />
         </label>
+        <div className="grid gap-4 sm:grid-cols-3">
+          <label className="block font-medium">
+            Best time to visit
+            <input className={input} value={form.bestTimeToVisit} onChange={set('bestTimeToVisit')} />
+          </label>
+          <label className="block font-medium">
+            Entry fee
+            <input className={input} value={form.entryFee} onChange={set('entryFee')} />
+          </label>
+          <label className="block font-medium">
+            Opening hours
+            <input className={input} value={form.openingHours} onChange={set('openingHours')} />
+          </label>
+        </div>
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="block font-medium">
             Latitude (optional)
@@ -165,19 +204,25 @@ export default function AttractionForm({ initial, onSubmit, submitLabel = 'Save 
 
       <fieldset className="space-y-3">
         <legend className="font-display text-xl font-bold">Images</legend>
-        {fieldError('images')}
+        {uploadError && (
+          <p role="alert" className="text-sm text-red-700">
+            {uploadError}
+          </p>
+        )}
         {form.images.map((img, i) => (
-          <div key={i} className="grid gap-2 sm:grid-cols-[2fr_1fr_auto]">
-            <input aria-label={`Image ${i + 1} link`} className={input} placeholder="https://…" value={img.url} onChange={(e) => setRow('images', i, 'url', e.target.value)} />
+          <div key={img.url} className="grid items-center gap-2 sm:grid-cols-[5rem_1fr_auto]">
+            <img src={img.url} alt="" className="h-16 w-20 rounded-lg object-cover" />
             <input aria-label={`Image ${i + 1} caption`} className={input} placeholder="Caption" value={img.caption} onChange={(e) => setRow('images', i, 'caption', e.target.value)} />
-            <button type="button" onClick={() => removeRow('images', i)} className="mt-1 rounded-lg px-3 py-2 text-sm underline">
+            <button type="button" onClick={() => removeRow('images', i)} className="rounded-lg px-3 py-2 text-sm underline">
               Remove
             </button>
           </div>
         ))}
-        <button type="button" onClick={() => addRow('images', { url: '', caption: '' })} className="font-medium text-lagoon underline">
-          Add another image
-        </button>
+        <label className="block font-medium">
+          Add photos (JPG, PNG or WebP, up to 5 MB each)
+          <input type="file" accept="image/jpeg,image/png,image/webp" multiple disabled={uploading || form.images.length >= 10} onChange={handleFiles} className={input} />
+        </label>
+        {uploading && <p className="text-sm">Uploading…</p>}
       </fieldset>
 
       <fieldset className="space-y-4">
@@ -214,7 +259,7 @@ export default function AttractionForm({ initial, onSubmit, submitLabel = 'Save 
           {serverError}
         </p>
       )}
-      <button type="submit" disabled={saving} className="rounded-lg bg-lagoon px-6 py-3 font-semibold text-white hover:bg-lagoon-dark disabled:opacity-60">
+      <button type="submit" disabled={saving || uploading} className="rounded-lg bg-lagoon px-6 py-3 font-semibold text-white hover:bg-lagoon-dark disabled:opacity-60">
         {saving ? 'Saving…' : submitLabel}
       </button>
     </form>

@@ -10,6 +10,13 @@
   --color-mist: #eef4f1;
   --color-turmeric: #e0a526;
   --color-line: #cfdcd6;
+  /* used by the discovery page */
+  --color-charcoal: #102321;
+  --color-forest: #165a50;
+  --color-emerald: #0f8a66;
+  --color-emerald-dark: #0b6b4f;
+  --color-sand: #ecd9ab;
+  --color-gold: #a86f0c;
 }
 
 body {

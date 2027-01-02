@@ -1,5 +1,7 @@
 const mongoose = require('mongoose');
 const Attraction = require('../models/Attraction');
+const { isUploadedUrl } = require('../utils/uploadPaths');
+const { writeAuditLog } = require('../utils/auditLog');
 
 const str = (v) => (typeof v === 'string' ? v.trim() : '');
 const strList = (v) => (Array.isArray(v) ? v.map(str).filter(Boolean).slice(0, 30) : undefined);
@@ -13,7 +15,7 @@ const validationMessage = (e) => Object.values(e.errors).map((x) => x.message).j
 // Copies ONLY the fields a client may set. status, ratings, createdBy are never taken from the body.
 function pickAttractionInput(body = {}) {
   const out = {};
-  for (const k of ['name', 'description', 'district', 'town', 'category', 'directions']) {
+  for (const k of ['name', 'description', 'district', 'town', 'category', 'directions', 'bestTimeToVisit', 'entryFee', 'openingHours']) {
     if (body[k] !== undefined) out[k] = str(body[k]);
   }
   const activities = strList(body.activities);
@@ -23,7 +25,7 @@ function pickAttractionInput(body = {}) {
 
   if (Array.isArray(body.images)) {
     out.images = body.images
-      .filter((i) => i && typeof i.url === 'string' && /^https?:\/\//i.test(i.url.trim()))
+      .filter((i) => i && typeof i.url === 'string' && (isUploadedUrl(i.url.trim()) || /^https?:\/\//i.test(i.url.trim())))
       .slice(0, 10)
       .map((i) => ({ url: i.url.trim(), caption: str(i.caption) }));
   }
@@ -58,7 +60,7 @@ exports.getAttraction = async (req, res) => {
   try {
     if (!isValidId(req.params.id)) return fail(res, 404, 'NOT_FOUND', 'Attraction not found.');
     const item = await Attraction.findOne({ _id: req.params.id, status: 'approved' })
-      .select('-createdBy -__v')
+      .select('-createdBy -sourceContribution -__v')
       .lean();
     if (!item) return fail(res, 404, 'NOT_FOUND', 'Attraction not found.');
     res.json({ success: true, data: { attraction: item } });
@@ -127,5 +129,38 @@ exports.deleteAttraction = async (req, res) => {
   } catch (e) {
     console.error('deleteAttraction error:', e.message);
     fail(res, 500, 'SERVER_ERROR', 'Could not delete the attraction.');
+  }
+};
+
+// GET /api/attractions/pending   (admin only)
+exports.listPendingAttractions = async (req, res) => {
+  try {
+    const items = await Attraction.find({ status: 'pending' }).sort({ createdAt: 1 }).select('-__v').lean();
+    res.json({ success: true, data: { items } });
+  } catch (e) {
+    console.error('listPendingAttractions error:', e.message);
+    fail(res, 500, 'SERVER_ERROR', 'Could not load pending attractions.');
+  }
+};
+
+// PATCH /api/attractions/:id/status   (admin only)  body: { status: 'approved' | 'rejected' }
+exports.setAttractionStatus = async (req, res) => {
+  try {
+    const status = str(req.body?.status);
+    if (!['approved', 'rejected'].includes(status)) {
+      return fail(res, 400, 'VALIDATION_ERROR', 'Status must be approved or rejected.');
+    }
+    if (!isValidId(req.params.id)) return fail(res, 404, 'NOT_FOUND', 'Attraction not found.');
+    const doc = await Attraction.findById(req.params.id);
+    if (!doc) return fail(res, 404, 'NOT_FOUND', 'Attraction not found.');
+
+    const previousStatus = doc.status;
+    doc.status = status;
+    await doc.save();
+    await writeAuditLog(req, `attraction.${status}`, 'Attraction', doc._id, { status, previousStatus });
+    res.json({ success: true, data: { attraction: doc } });
+  } catch (e) {
+    console.error('setAttractionStatus error:', e.message);
+    fail(res, 500, 'SERVER_ERROR', 'Could not update the status.');
   }
 };

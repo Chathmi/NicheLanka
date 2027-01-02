@@ -1,8 +1,39 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { listContributions, updateContribution } from '../../services/adminApi'
+import { listContributions, reviewRevision, updateContribution } from '../../services/adminApi'
 import { CONTRIBUTION_STATUSES, buildStatusClass, getPayloadValue } from './helpers'
 
 const EMPTY_FILTERS = { status: '', type: '' }
+
+function SubmissionDetails({ payload }) {
+  const contact = payload.contactInfo || {}
+  const location = payload.location
+  const rows = [
+    ['Town', payload.town],
+    ['Category', payload.category],
+    ['Description', payload.description],
+    ['Directions', payload.directions],
+    ['Location', location && `${location.latitude}, ${location.longitude}`],
+    ['Activities', (payload.activities || []).join(', ')],
+    ['Facilities', (payload.facilities || []).join(', ')],
+    ['Best time', payload.bestTimeToVisit],
+    ['Entry fee', payload.entryFee],
+    ['Opening hours', payload.openingHours],
+    ['Contact', [contact.name, contact.phone, contact.email].filter(Boolean).join(' · ')],
+  ]
+  return (
+    <details>
+      <summary>View details</summary>
+      {rows.filter((row) => row[1]).map(([label, value]) => (
+        <p key={label}><strong>{label}:</strong> {value}</p>
+      ))}
+      {(payload.images || []).map((image) => (
+        <a key={image.url} href={image.url} target="_blank" rel="noreferrer">
+          <img src={image.url} alt={image.caption || 'Submitted photo'} width="96" />
+        </a>
+      ))}
+    </details>
+  )
+}
 
 export default function ContributionsSection({ active, refreshKey, showStatus }) {
   const [filters, setFilters] = useState(EMPTY_FILTERS)
@@ -57,6 +88,19 @@ export default function ContributionsSection({ active, refreshKey, showStatus })
     next[id] = Object.assign({}, drafts[id])
     next[id][field] = event.target.value
     setDrafts(next)
+  }
+
+  async function decideRevision(item, decision) {
+    // the note box starts with the old moderator note; don't reuse it as the reason
+    const typed = drafts[item.id].note
+    const note = typed === (item.moderatorNote || '') ? '' : typed
+    try {
+      await reviewRevision(item.id, { decision: decision, note: note })
+      showStatus(decision === 'approve' ? 'Change published.' : 'Change rejected.', 'success')
+      await load()
+    } catch (error) {
+      showStatus(error.message, 'error')
+    }
   }
 
   async function saveContribution(id) {
@@ -138,10 +182,25 @@ export default function ContributionsSection({ active, refreshKey, showStatus })
                 const draft = drafts[item.id]
                 return (
                   <tr key={item.id}>
-                    <td>{getPayloadValue(item.payload, ['title', 'name', 'subject'])}</td>
+                    <td>
+                      {getPayloadValue(item.payload, ['title', 'name', 'subject'])}
+                      <SubmissionDetails payload={item.payload || {}} />
+                      {item.revision && item.revision.status === 'pending' && (
+                        <div>
+                          <strong>Change waiting: {item.revision.payload.name}</strong>
+                          <SubmissionDetails payload={item.revision.payload} />
+                          <button type="button" className="small-button" onClick={function () { decideRevision(item, 'approve') }}>
+                            Accept change
+                          </button>
+                          <button type="button" className="small-button" onClick={function () { decideRevision(item, 'reject') }}>
+                            Reject change
+                          </button>
+                        </div>
+                      )}
+                    </td>
                     <td>{getPayloadValue(item.payload, ['category', 'type'])}</td>
                     <td>{getPayloadValue(item.payload, ['province', 'town', 'location'])}</td>
-                    <td>{item.user}</td>
+                    <td>{item.submitter || item.user}</td>
                     <td className={buildStatusClass(item.status)}>{item.status}</td>
                     <td>
                       <div className="action-inline">

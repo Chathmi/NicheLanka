@@ -1,52 +1,87 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import ContributionIcon from './ContributionIcons'
+import SubmissionDetailModal from './SubmissionDetailModal'
+import SubmissionSummaryCards from './SubmissionSummaryCards'
+import SubmissionTimeline from './SubmissionTimeline'
 import { STATUS_META } from './contributionConstants'
+import {
+  TRACKING_SORT_OPTIONS,
+  TRACKING_TYPE_OPTIONS,
+  computeTrackingSummary,
+  filterAndSortSubmissions,
+  formatRelativeDate,
+} from './submissionTracking'
 
 const FILTER_OPTIONS = [
   { value: 'all', label: 'All' },
-  { value: 'draft', label: 'Drafts' },
-  { value: 'submitted', label: 'Pending review' },
-  { value: 'under_review', label: 'Under review' },
+  { value: 'pending', label: 'Pending' },
   { value: 'approved', label: 'Approved' },
-  { value: 'rejected', label: 'Needs changes' },
+  { value: 'rejected', label: 'Rejected' },
+  { value: 'draft', label: 'Drafts' },
 ]
-
-function formatDate(value) {
-  if (!value) return ''
-  const date = new Date(value)
-  if (Number.isNaN(date.getTime())) return ''
-  return date.toLocaleDateString(undefined, {
-    year: 'numeric',
-    month: 'short',
-    day: 'numeric',
-  })
-}
 
 export default function MySubmissionsList({
   items = [],
+  summary = null,
   loading = false,
   error = '',
   deletingId = null,
   submittingDraftId = null,
   onRetry,
   onEdit,
+  onProposeChange,
   onSubmitDraft,
+  onReviseRejected,
   onDelete,
   onStartNew,
 }) {
   const [statusFilter, setStatusFilter] = useState('all')
+  const [typeFilter, setTypeFilter] = useState('all')
+  const [searchQuery, setSearchQuery] = useState('')
+  const [sortBy, setSortBy] = useState('updated')
   const [confirmDeleteId, setConfirmDeleteId] = useState(null)
+  const [selectedItem, setSelectedItem] = useState(null)
 
-  const filtered = statusFilter === 'all' ? items : items.filter((item) => item.status === statusFilter)
+  const computedSummary = useMemo(
+    () => summary || computeTrackingSummary(items),
+    [summary, items]
+  )
 
-  const countFor = (value) =>
-    value === 'all' ? items.length : items.filter((item) => item.status === value).length
+  const filtered = useMemo(
+    () =>
+      filterAndSortSubmissions(items, {
+        status: statusFilter,
+        type: typeFilter,
+        q: searchQuery,
+        sort: sortBy,
+      }),
+    [items, statusFilter, typeFilter, searchQuery, sortBy]
+  )
+
+  const countFor = (value) => {
+    if (value === 'all') return computedSummary.total
+    return computedSummary[value] || 0
+  }
+
+  const resetFilters = () => {
+    setStatusFilter('all')
+    setTypeFilter('all')
+    setSearchQuery('')
+    setSortBy('updated')
+  }
+
+  const hasActiveFilters = statusFilter !== 'all' || typeFilter !== 'all' || Boolean(searchQuery.trim())
 
   if (loading) {
     return (
       <div className="space-y-4" aria-busy="true">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {[0, 1, 2, 3].map((idx) => (
+            <div key={idx} className="h-24 animate-pulse rounded-2xl bg-charcoal/10 dark:bg-white/10" />
+          ))}
+        </div>
         {[0, 1, 2].map((idx) => (
-          <div key={idx} className="h-32 animate-pulse rounded-3xl bg-charcoal/10 dark:bg-white/10" />
+          <div key={idx} className="h-36 animate-pulse rounded-3xl bg-charcoal/10 dark:bg-white/10" />
         ))}
       </div>
     )
@@ -72,6 +107,66 @@ export default function MySubmissionsList({
 
   return (
     <div className="space-y-6">
+      {/* Status overview cards */}
+      <SubmissionSummaryCards
+        summary={computedSummary}
+        activeStatus={statusFilter}
+        onSelectStatus={setStatusFilter}
+      />
+
+      {/* Search, type & sort toolbar */}
+      <div className="flex flex-col gap-3 rounded-2xl border border-charcoal/10 bg-white p-4 shadow-sm sm:flex-row sm:items-center dark:border-white/10 dark:bg-slate-900">
+        <div className="relative flex-1">
+          <input
+            type="search"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Search by place name, town, category, or moderator note..."
+            aria-label="Search submissions"
+            className="w-full rounded-xl border border-charcoal/15 bg-slate-50 px-3.5 py-2 text-sm text-charcoal outline-none placeholder:text-charcoal/40 focus:border-emerald focus:bg-white focus:ring-4 focus:ring-emerald/15 dark:border-white/15 dark:bg-slate-800 dark:text-white dark:placeholder:text-white/40"
+          />
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <select
+            value={typeFilter}
+            onChange={(e) => setTypeFilter(e.target.value)}
+            aria-label="Filter by submission type"
+            className="rounded-xl border border-charcoal/15 bg-white px-3 py-2 text-xs font-bold text-charcoal outline-none focus:border-emerald dark:border-white/15 dark:bg-slate-800 dark:text-white"
+          >
+            {TRACKING_TYPE_OPTIONS.map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
+          </select>
+
+          <select
+            value={sortBy}
+            onChange={(e) => setSortBy(e.target.value)}
+            aria-label="Sort submissions"
+            className="rounded-xl border border-charcoal/15 bg-white px-3 py-2 text-xs font-bold text-charcoal outline-none focus:border-emerald dark:border-white/15 dark:bg-slate-800 dark:text-white"
+          >
+            {TRACKING_SORT_OPTIONS.map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
+          </select>
+
+          {hasActiveFilters && (
+            <button
+              type="button"
+              onClick={resetFilters}
+              className="rounded-xl px-3 py-2 text-xs font-bold text-emerald hover:bg-emerald/10"
+            >
+              Reset
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* Status filter pills */}
       <div className="flex flex-wrap gap-2" role="tablist" aria-label="Filter submissions by status">
         {FILTER_OPTIONS.map((option) => {
           const active = statusFilter === option.value
@@ -107,21 +202,32 @@ export default function MySubmissionsList({
             <ContributionIcon name="compass" className="size-7" />
           </span>
           <h3 className="mt-4 font-display text-lg font-bold text-charcoal dark:text-white">
-            {items.length === 0 ? 'No suggestions yet' : 'No submissions in this status'}
+            {items.length === 0 ? 'No suggestions yet' : 'No matching submissions'}
           </h3>
           <p className="mx-auto mt-1 max-w-md text-sm text-charcoal/55 dark:text-white/50">
             {items.length === 0
               ? 'Know a quiet trail, coastal viewpoint, or local workshop in Galle? Share it with the community.'
-              : 'Try switching status filters or add a new destination suggestion.'}
+              : 'Try clearing your search or switching status filters to view other submissions.'}
           </p>
-          <button
-            type="button"
-            onClick={onStartNew}
-            className="mt-5 inline-flex items-center gap-2 rounded-xl bg-emerald px-5 py-2.5 text-sm font-bold text-white hover:bg-emerald-dark"
-          >
-            <ContributionIcon name="plus" className="size-4" />
-            Suggest a destination
-          </button>
+          <div className="mt-5 flex flex-wrap justify-center gap-3">
+            {hasActiveFilters && (
+              <button
+                type="button"
+                onClick={resetFilters}
+                className="rounded-xl border border-charcoal/15 px-5 py-2.5 text-sm font-bold text-charcoal hover:border-emerald hover:text-emerald dark:border-white/15 dark:text-white"
+              >
+                Clear filters
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={onStartNew}
+              className="inline-flex items-center gap-2 rounded-xl bg-emerald px-5 py-2.5 text-sm font-bold text-white hover:bg-emerald-dark"
+            >
+              <ContributionIcon name="plus" className="size-4" />
+              Suggest a destination
+            </button>
+          </div>
         </div>
       ) : (
         <ul className="space-y-4">
@@ -138,7 +244,7 @@ export default function MySubmissionsList({
                 className="rounded-3xl border border-charcoal/10 bg-white p-5 shadow-sm transition hover:border-emerald/30 dark:border-white/10 dark:bg-slate-900"
               >
                 <div className="flex flex-col gap-5 sm:flex-row">
-                  <div className="h-32 w-full shrink-0 overflow-hidden rounded-2xl bg-gradient-to-br from-forest to-charcoal sm:h-28 sm:w-40">
+                  <div className="h-32 w-full shrink-0 overflow-hidden rounded-2xl bg-gradient-to-br from-forest to-charcoal sm:h-32 sm:w-44">
                     {cover ? (
                       <img src={cover} alt={payload.name || 'Suggested place'} className="h-full w-full object-cover" />
                     ) : (
@@ -148,7 +254,7 @@ export default function MySubmissionsList({
                     )}
                   </div>
 
-                  <div className="min-w-0 flex-1 space-y-2">
+                  <div className="min-w-0 flex-1 space-y-2.5">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex flex-wrap items-center gap-2">
                         <span className={`rounded-full px-3 py-1 text-xs font-bold ${status.badgeClass}`}>
@@ -164,7 +270,7 @@ export default function MySubmissionsList({
                         )}
                       </div>
                       <span className="text-xs text-charcoal/45 dark:text-white/45">
-                        Updated {formatDate(item.updatedAt || item.createdAt)}
+                        Updated {formatRelativeDate(item.updatedAt || item.createdAt)}
                       </span>
                     </div>
 
@@ -183,14 +289,33 @@ export default function MySubmissionsList({
                       </p>
                     )}
 
+                    {/* Compact tracking timeline */}
+                    <div className="max-w-md pt-1">
+                      <SubmissionTimeline status={item.status} compact />
+                    </div>
+
                     {item.moderatorNote && (
-                      <div className="mt-2 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-900 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200">
+                      <div
+                        className={`rounded-xl border px-3.5 py-2.5 text-xs ${
+                          item.status === 'rejected'
+                            ? 'border-rose-200 bg-rose-50 text-rose-900 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-200'
+                            : item.status === 'approved'
+                              ? 'border-emerald/25 bg-emerald/10 text-forest dark:text-emerald-200'
+                              : 'border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200'
+                        }`}
+                      >
                         <span className="font-bold">Moderator note:</span> {item.moderatorNote}
                       </div>
                     )}
 
-                    <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
-                      <p className="text-xs text-charcoal/50 dark:text-white/45">{status.description}</p>
+                    <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+                      <button
+                        type="button"
+                        onClick={() => setSelectedItem(item)}
+                        className="text-xs font-bold text-forest underline-offset-4 hover:underline dark:text-emerald-300"
+                      >
+                        View full details
+                      </button>
 
                       <div className="flex flex-wrap items-center gap-2">
                         {item.status === 'draft' && onSubmitDraft && (
@@ -203,6 +328,36 @@ export default function MySubmissionsList({
                             <ContributionIcon name="send" className="size-3.5" />
                             {submittingDraftId === item.id ? 'Submitting...' : 'Submit for review'}
                           </button>
+                        )}
+
+                        {item.status === 'rejected' && onReviseRejected && (
+                          <button
+                            type="button"
+                            onClick={() => onReviseRejected(item)}
+                            className="inline-flex items-center gap-1.5 rounded-xl bg-emerald px-3.5 py-2 text-xs font-bold text-white transition hover:bg-emerald-dark"
+                          >
+                            <ContributionIcon name="edit" className="size-3.5" />
+                            Revise & resubmit
+                          </button>
+                        )}
+
+                        {item.status === 'approved' && (
+                          <>
+                            {item.revision && (
+                              <span className="text-xs font-bold">
+                                {item.revision.status === 'pending'
+                                  ? 'Change waiting for review'
+                                  : `Change not accepted${item.revision.note ? `: ${item.revision.note}` : ''}`}
+                              </span>
+                            )}
+                            <button
+                              type="button"
+                              onClick={() => onProposeChange(item)}
+                              className="rounded-xl border border-charcoal/15 px-3.5 py-2 text-xs font-bold dark:border-white/15"
+                            >
+                              Propose changes
+                            </button>
+                          </>
                         )}
 
                         {status.canEdit && (
@@ -259,6 +414,15 @@ export default function MySubmissionsList({
           })}
         </ul>
       )}
+
+      <SubmissionDetailModal
+        item={selectedItem}
+        onClose={() => setSelectedItem(null)}
+        onEdit={onEdit}
+        onSubmitDraft={onSubmitDraft}
+        onReviseRejected={onReviseRejected}
+        submittingDraftId={submittingDraftId}
+      />
     </div>
   )
 }

@@ -9,7 +9,7 @@ import {
   validateContributionForm,
 } from '../components/contributions/contributionConstants'
 import {
-  clearAuthToken,
+  clearGuestDraft,
   clearLocalDraft,
   createContribution,
   deleteContribution,
@@ -19,10 +19,11 @@ import {
   loadLocalDraft,
   loginContributor,
   saveLocalDraft,
-  setAuthToken,
   submitContributionDraft,
+  submitRevision,
   updateContribution,
 } from '../services/contributionApi'
+import { clearSession, saveSession, saveUser } from '../services/session'
 
 export default function ContributionsPage() {
   const [activeTab, setActiveTab] = useState('form')
@@ -50,12 +51,14 @@ export default function ContributionsPage() {
   const [submittingMode, setSubmittingMode] = useState(null)
 
   const [submissions, setSubmissions] = useState([])
+  const [summary, setSummary] = useState(null)
   const [listLoading, setListLoading] = useState(false)
   const [listError, setListError] = useState('')
   const [deletingId, setDeletingId] = useState(null)
   const [submittingDraftId, setSubmittingDraftId] = useState(null)
 
   const [banner, setBanner] = useState(null)
+  const isRevision = submissions.some((item) => item.id === editingId && item.status === 'approved')
 
   // Auto-save unsaved new-destination form inputs locally so refreshes don't lose work
   useEffect(() => {
@@ -82,6 +85,7 @@ export default function ContributionsPage() {
   const loadSubmissions = useCallback(async () => {
     if (!getAuthToken()) {
       setSubmissions([])
+      setSummary(null)
       return
     }
     setListLoading(true)
@@ -89,6 +93,7 @@ export default function ContributionsPage() {
     try {
       const data = await fetchMyContributions()
       setSubmissions(data.contributions || [])
+      setSummary(data.summary || null)
     } catch (error) {
       setListError(error.message)
     } finally {
@@ -101,11 +106,14 @@ export default function ContributionsPage() {
     const controller = new AbortController()
     fetchCurrentUser(controller.signal)
       .then((data) => {
+        saveUser(data.user)
         setUser(data.user)
         loadSubmissions()
       })
-      .catch(() => {
-        clearAuthToken()
+      .catch((error) => {
+        if (controller.signal.aborted) return // the page re-ran the effect; not a login failure
+        if (error.status !== 401 && error.status !== 403) return // server offline: keep the session
+        clearSession()
         setUser(null)
       })
       .finally(() => setAuthLoading(false))
@@ -118,7 +126,15 @@ export default function ContributionsPage() {
     setLoginBusy(true)
     try {
       const data = await loginContributor({ email: loginEmail, password: loginPassword })
-      setAuthToken(data.token)
+      saveSession(data.token, data.user)
+      // Move what was typed while signed out to this account, or restore this account's draft
+      if (formValues.name || formValues.town || formValues.description) {
+        saveLocalDraft(formValues)
+      } else {
+        const saved = loadLocalDraft()
+        if (saved) setFormValues({ ...INITIAL_FORM_VALUES, ...saved.values })
+      }
+      clearGuestDraft()
       setUser(data.user)
       setLoginPassword('')
       setShowSignIn(false)
@@ -132,9 +148,13 @@ export default function ContributionsPage() {
   }
 
   const handleLogout = () => {
-    clearAuthToken()
+    clearSession()
     setUser(null)
+    setFormValues(INITIAL_FORM_VALUES)
+    setFormErrors({})
+    setAutoSavedLabel('')
     setSubmissions([])
+    setSummary(null)
     setEditingId(null)
     setBanner({ type: 'info', message: 'You have signed out.' })
   }
@@ -163,14 +183,17 @@ export default function ContributionsPage() {
     setSubmittingMode(status)
     try {
       const payload = buildContributionPayload(formValues)
-      if (editingId) {
+      if (isRevision) {
+        await submitRevision(editingId, payload)
+      } else if (editingId) {
         await updateContribution(editingId, { type: formValues.type, status, payload })
       } else {
         await createContribution({ type: formValues.type, status, payload })
       }
 
-      const message =
-        status === 'draft'
+      const message = isRevision
+        ? 'Change sent for review. The approved version stays live until a moderator accepts it.'
+        : status === 'draft'
           ? 'Draft saved. You can finish editing it anytime under My submissions.'
           : editingId
             ? 'Your updated suggestion was submitted for moderator review.'
@@ -230,6 +253,20 @@ export default function ContributionsPage() {
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
+  const handleReviseRejected = (item) => {
+    setFormValues(contributionToFormValues(item))
+    setFormErrors({})
+    setEditingId(null)
+    setActiveTab('form')
+    setBanner({
+      type: 'info',
+      message: item.moderatorNote
+        ? `Revising "${item.payload?.name || 'submission'}" as a new draft. Moderator note: ${item.moderatorNote}`
+        : `Revising "${item.payload?.name || 'submission'}" as a new draft. Update details and resubmit for review.`,
+    })
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
   const handleCancelEdit = () => {
     setEditingId(null)
     const saved = loadLocalDraft()
@@ -251,6 +288,15 @@ export default function ContributionsPage() {
     try {
       await deleteContribution(id)
       setSubmissions((prev) => prev.filter((item) => item.id !== id))
+      setSummary((prev) =>
+        prev
+          ? {
+              ...prev,
+              total: Math.max(0, prev.total - 1),
+              draft: Math.max(0, prev.draft - 1),
+            }
+          : null
+      )
       setBanner({ type: 'success', message: 'Draft deleted.' })
     } catch (error) {
       setBanner({ type: 'error', message: error.message })
@@ -432,6 +478,7 @@ export default function ContributionsPage() {
             values={formValues}
             errors={formErrors}
             editingId={editingId}
+            isRevision={isRevision}
             submittingMode={submittingMode}
             autoSavedLabel={autoSavedLabel}
             onChange={(nextValues) => {
@@ -463,13 +510,19 @@ export default function ContributionsPage() {
         ) : (
           <MySubmissionsList
             items={submissions}
+            summary={summary}
             loading={listLoading}
             error={listError}
             deletingId={deletingId}
             submittingDraftId={submittingDraftId}
             onRetry={loadSubmissions}
             onEdit={handleEditItem}
+            onProposeChange={(item) => {
+              // start from the change already waiting, if there is one
+              handleEditItem(item.revision ? { ...item, payload: item.revision.payload } : item)
+            }}
             onSubmitDraft={handleSubmitDraft}
+            onReviseRejected={handleReviseRejected}
             onDelete={handleDeleteDraft}
             onStartNew={() => setActiveTab('form')}
           />

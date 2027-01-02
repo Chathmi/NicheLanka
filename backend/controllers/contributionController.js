@@ -8,10 +8,49 @@ const {
   CONTRIBUTOR_STATUSES,
   EDITABLE_STATUSES,
   isPlainObject,
+  cleanString,
+  escapeRegex,
   validateAndBuildPayload,
   sendValidationError,
   buildDuplicateNameTownFilter,
 } = require('../utils/contributionValidation');
+
+const PENDING_STATUSES = ['submitted', 'under_review'];
+const LIST_STATUS_FILTERS = [...ALL_STATUSES, 'pending'];
+const LIST_SORTS = {
+  updated: { updatedAt: -1 },
+  newest: { createdAt: -1 },
+  oldest: { createdAt: 1 },
+  name_asc: { 'payload.name': 1, updatedAt: -1 },
+};
+
+function buildSummaryFromDocs(docs) {
+  const counts = {
+    total: docs.length,
+    draft: 0,
+    submitted: 0,
+    under_review: 0,
+    pending: 0,
+    approved: 0,
+    rejected: 0,
+  };
+
+  for (const doc of docs) {
+    if (doc.status === 'draft') counts.draft += 1;
+    else if (doc.status === 'submitted') {
+      counts.submitted += 1;
+      counts.pending += 1;
+    } else if (doc.status === 'under_review') {
+      counts.under_review += 1;
+      counts.pending += 1;
+    } else if (doc.status === 'approved') counts.approved += 1;
+    else if (doc.status === 'rejected') counts.rejected += 1;
+  }
+
+  const reviewed = counts.approved + counts.rejected;
+  counts.approvalRate = reviewed > 0 ? Math.round((counts.approved / reviewed) * 100) : null;
+  return counts;
+}
 
 function serializeContribution(contribution) {
   return {
@@ -21,6 +60,7 @@ function serializeContribution(contribution) {
     status: contribution.status,
     payload: contribution.payload,
     moderatorNote: contribution.moderatorNote || '',
+    revision: contribution.revision || null,
     createdAt: contribution.createdAt,
     updatedAt: contribution.updatedAt,
   };
@@ -69,6 +109,29 @@ async function checkForDuplicateSubmission({ userId, type, payload, excludeId = 
   }
 
   return null;
+}
+
+// GET /api/contributions/services  (public) approved local services only
+async function listApprovedServices(req, res, next) {
+  try {
+    const docs = await Contribution.find({ type: 'service', status: 'approved' }).sort({ updatedAt: -1 });
+    // Pick fields one by one so the user id and moderator note never become public
+    const services = docs.map(({ _id, payload = {} }) => ({
+      id: _id.toString(),
+      name: payload.name,
+      description: payload.description,
+      town: payload.town,
+      category: payload.category,
+      openingHours: payload.openingHours,
+      price: payload.entryFee,
+      directions: payload.directions,
+      images: payload.images || [],
+      contact: payload.contactInfo || {},
+    }));
+    res.status(200).json({ success: true, data: { services } });
+  } catch (error) {
+    next(error);
+  }
 }
 
 // POST /api/contributions
@@ -132,17 +195,51 @@ async function createContribution(req, res, next) {
   }
 }
 
-// GET /api/contributions/my?status=&type=
+// GET /api/contributions/my/summary
+async function getMyContributionSummary(req, res, next) {
+  try {
+    const docs = await Contribution.find({ user: req.user.id }).sort({ updatedAt: -1 });
+    const summary = buildSummaryFromDocs(docs);
+    const recentUpdates = docs
+      .filter((doc) => doc.status !== 'draft')
+      .slice(0, 5)
+      .map((doc) => ({
+        id: doc._id.toString(),
+        type: doc.type,
+        status: doc.status,
+        name: doc.payload?.name || 'Untitled submission',
+        town: doc.payload?.town || '',
+        moderatorNote: doc.moderatorNote || '',
+        updatedAt: doc.updatedAt,
+      }));
+
+    res.status(200).json({
+      success: true,
+      data: {
+        summary,
+        recentUpdates,
+      },
+    });
+  } catch (error) {
+    next(error);
+  }
+}
+
+// GET /api/contributions/my?status=&type=&q=&sort=
 async function listMyContributions(req, res, next) {
   try {
     const filter = { user: req.user.id };
 
     if (req.query.status) {
-      if (typeof req.query.status !== 'string' || !ALL_STATUSES.includes(req.query.status)) {
+      if (typeof req.query.status !== 'string' || !LIST_STATUS_FILTERS.includes(req.query.status)) {
         sendValidationError(res, 'Invalid status filter.');
         return;
       }
-      filter.status = req.query.status;
+      if (req.query.status === 'pending') {
+        filter.status = { $in: PENDING_STATUSES };
+      } else {
+        filter.status = req.query.status;
+      }
     }
 
     if (req.query.type) {
@@ -153,11 +250,30 @@ async function listMyContributions(req, res, next) {
       filter.type = req.query.type;
     }
 
-    const contributions = await Contribution.find(filter).sort({ updatedAt: -1 });
+    const search = cleanString(req.query.q, 80);
+    if (search) {
+      const rx = new RegExp(escapeRegex(search), 'i');
+      filter.$or = [
+        { 'payload.name': rx },
+        { 'payload.town': rx },
+        { 'payload.category': rx },
+        { moderatorNote: rx },
+      ];
+    }
+
+    const sortKey = typeof req.query.sort === 'string' ? req.query.sort : 'updated';
+    const sortSpec = LIST_SORTS[sortKey] || LIST_SORTS.updated;
+
+    const [contributions, allUserDocs] = await Promise.all([
+      Contribution.find(filter).sort(sortSpec),
+      Contribution.find({ user: req.user.id }).sort({ updatedAt: -1 }),
+    ]);
+
     res.status(200).json({
       success: true,
       data: {
         contributions: contributions.map(serializeContribution),
+        summary: buildSummaryFromDocs(allUserDocs),
       },
     });
   } catch (error) {
@@ -279,6 +395,35 @@ async function updateMyContribution(req, res, next) {
   }
 }
 
+// PUT /api/contributions/:id/revision  (propose a change to your approved content)
+async function submitRevision(req, res, next) {
+  try {
+    const { id } = req.params;
+    if (!mongoose.isValidObjectId(id)) {
+      return sendError(res, 400, 'INVALID_ID', 'Invalid contribution id.');
+    }
+    const contribution = await Contribution.findById(id);
+    if (!contribution) {
+      return sendError(res, 404, 'CONTRIBUTION_NOT_FOUND', 'Contribution not found.');
+    }
+    if (contribution.user.toString() !== req.user.id) {
+      return sendError(res, 403, 'FORBIDDEN', 'You can only change your own contributions.');
+    }
+    if (contribution.status !== 'approved') {
+      return sendError(res, 409, 'CONTRIBUTION_LOCKED', 'Only approved contributions can have changes proposed.');
+    }
+    const { payload, error, fields } = validateAndBuildPayload(req.body?.payload, contribution.type, false);
+    if (error) return sendValidationError(res, error, fields);
+
+    // sending again replaces the change that is still waiting
+    contribution.revision = { payload, status: 'pending', note: '', submittedAt: new Date() };
+    await contribution.save();
+    res.status(200).json({ success: true, data: { contribution: serializeContribution(contribution) } });
+  } catch (error) {
+    next(error);
+  }
+}
+
 // PATCH /api/contributions/:id/submit
 async function submitContributionDraft(req, res, next) {
   try {
@@ -373,7 +518,10 @@ async function deleteMyContribution(req, res, next) {
 }
 
 module.exports = {
+  listApprovedServices,
+  submitRevision,
   createContribution,
+  getMyContributionSummary,
   listMyContributions,
   getMyContributionById,
   updateMyContribution,
