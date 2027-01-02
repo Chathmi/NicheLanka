@@ -399,7 +399,7 @@ export default function MySubmissionsList({
                               type="button"
                               disabled={isDeleting}
                               onClick={() => setConfirmDeleteId(null)}
-                              className="rounded-xl px-2.5 py-2 text-xs font-semibold text-charcoal/60 hover:text-charcoal dark:text-white/60"
+                              className="rounded-xl px-2.5 py-2 text-xs font-semibold text-charcoal/60 hover:text-charcoal dark:text-white/60 dark:hover:text-white"
                             >
                               Cancel
                             </button>

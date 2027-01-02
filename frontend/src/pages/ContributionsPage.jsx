@@ -378,8 +378,8 @@ export default function ContributionsPage() {
             onClick={() => setActiveTab('form')}
             className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold transition ${
               activeTab === 'form'
-                ? 'bg-charcoal text-white dark:bg-emerald'
-                : 'text-charcoal/65 hover:bg-charcoal/5 hover:text-charcoal dark:text-white/65 dark:hover:bg-white/10'
+                ? 'bg-charcoal text-white dark:bg-emerald-dark'
+                : 'text-charcoal/65 hover:bg-charcoal/5 hover:text-charcoal dark:text-white/65 dark:hover:bg-white/10 dark:hover:text-white'
             }`}
           >
             <ContributionIcon name="plus" className="size-4" />
@@ -396,8 +396,8 @@ export default function ContributionsPage() {
             }}
             className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold transition ${
               activeTab === 'submissions'
-                ? 'bg-charcoal text-white dark:bg-emerald'
-                : 'text-charcoal/65 hover:bg-charcoal/5 hover:text-charcoal dark:text-white/65 dark:hover:bg-white/10'
+                ? 'bg-charcoal text-white dark:bg-emerald-dark'
+                : 'text-charcoal/65 hover:bg-charcoal/5 hover:text-charcoal dark:text-white/65 dark:hover:bg-white/10 dark:hover:text-white'
             }`}
           >
             <ContributionIcon name="list" className="size-4" />

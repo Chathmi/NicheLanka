@@ -251,7 +251,7 @@ export default function SubmissionDetailModal({
             <button
               type="button"
               onClick={onClose}
-              className="rounded-xl px-4 py-2 text-xs font-bold text-charcoal/65 hover:bg-charcoal/5 dark:text-white/65 dark:hover:bg-white/10"
+              className="rounded-xl px-4 py-2 text-xs font-bold text-charcoal/65 hover:bg-charcoal/5 dark:text-white/65 dark:hover:bg-white/10 dark:hover:text-white"
             >
               Done
             </button>
