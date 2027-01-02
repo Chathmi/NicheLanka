@@ -4,10 +4,15 @@ import { getAttraction } from '../lib/api.js'
 import { useUserRole } from '../hooks/useUserRole.js'
 import ImageGallery from '../components/attractions/ImageGallery.jsx'
 import LocalServices from '../components/attractions/LocalServices.jsx'
+import ReviewSection from '../components/engagement/ReviewSection.jsx'
+import Toast from '../components/engagement/Toast.jsx'
+import { useFavorites } from '../hooks/useFavorites.js'
 
 export default function AttractionDetailPage() {
   const { id } = useParams()
   const role = useUserRole()
+  const { isSaved, toggle } = useFavorites()
+  const [toast, setToast] = useState('')
   const [attraction, setAttraction] = useState(null)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(true)
@@ -39,6 +44,12 @@ export default function AttractionDetailPage() {
     )
 
   const a = attraction
+  const saved = isSaved(id)
+  // Refresh the header rating after a review is added, edited or deleted
+  const refreshRating = () =>
+    getAttraction(id)
+      .then((data) => setAttraction(data.attraction))
+      .catch(() => {})
   return (
     <main className="mx-auto max-w-5xl space-y-10 px-4 py-8">
       <Link to="/attractions" className="text-sm font-medium text-lagoon underline">
@@ -57,8 +68,18 @@ export default function AttractionDetailPage() {
         <h1 className="font-display text-4xl font-extrabold md:text-5xl">{a.name}</h1>
         {a.ratingCount > 0 && (
           <p>
-            ★ {a.averageRating.toFixed(1)} from {a.ratingCount} reviews
+            ★ {a.averageRating.toFixed(1)} from {a.ratingCount} {a.ratingCount === 1 ? 'review' : 'reviews'}
           </p>
+        )}
+        {a.status === 'approved' && (
+          <button
+            type="button"
+            aria-pressed={saved}
+            onClick={async () => setToast(await toggle(id))}
+            className="rounded-lg border border-lagoon px-4 py-2 font-medium text-lagoon"
+          >
+            {saved ? '♥ Saved' : '♡ Save to wishlist'}
+          </button>
         )}
       </header>
 
@@ -117,7 +138,12 @@ export default function AttractionDetailPage() {
 
       <LocalServices services={a.localServices} />
 
-      {/* Reviews section: built by the reviews teammate, render their component here */}
+      {a.status === 'approved' && (
+        <div className="dark:rounded-3xl dark:bg-slate-900 dark:p-6 dark:text-white">
+          <ReviewSection key={id} attractionId={id} onChanged={refreshRating} />
+        </div>
+      )}
+      <Toast message={toast} onDone={() => setToast('')} />
     </main>
   )
 }
