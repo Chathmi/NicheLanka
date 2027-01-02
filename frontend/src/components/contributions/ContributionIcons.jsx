@@ -20,6 +20,7 @@ const paths = {
     </>
   ),
   edit: <path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />,
+  heart: <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.9-8.6a5.5 5.5 0 0 0-.1-7.8Z" />,
   image: (
     <>
       <rect x="3" y="4" width="18" height="16" rx="2" />
@@ -46,8 +47,20 @@ const paths = {
   ),
   plus: <path d="M12 5v14M5 12h14" />,
   send: <path d="m22 2-7 20-4-9-9-4 20-7Zm0 0L11 13" />,
+  shield: (
+    <>
+      <path d="M12 3 4 6v5c0 5 3.5 8.5 8 10 4.5-1.5 8-5 8-10V6l-8-3Z" />
+      <path d="m9 12 2 2 4-4" />
+    </>
+  ),
   sparkles: <path d="m12 3 1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3Z" />,
   trash: <path d="M3 6h18M8 6V4h8v2m3 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6h14Z" />,
+  user: (
+    <>
+      <circle cx="12" cy="8" r="4" />
+      <path d="M4 21a8 8 0 0 1 16 0" />
+    </>
+  ),
 }
 
 export default function ContributionIcon({ name, className = 'size-5' }) {

@@ -1,3 +1,5 @@
+import { getToken } from './session';
+
 const TOKEN_KEY = 'nl_admin_token';
 
 let BASE = import.meta.env.VITE_API_URL;
@@ -6,7 +8,11 @@ if (!BASE) {
 }
 
 export function getAdminToken() {
-  return localStorage.getItem(TOKEN_KEY);
+  let adminToken = localStorage.getItem(TOKEN_KEY);
+  if (adminToken) {
+    return adminToken;
+  }
+  return getToken();
 }
 
 export function saveAdminToken(token) {

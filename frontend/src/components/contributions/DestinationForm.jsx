@@ -492,7 +492,7 @@ export default function DestinationForm({
               type="button"
               onClick={editingId ? onCancelEdit : onReset}
               disabled={isBusy}
-              className="rounded-xl px-4 py-2.5 text-sm font-semibold text-charcoal/65 transition hover:bg-charcoal/5 hover:text-charcoal disabled:opacity-45 dark:text-white/65 dark:hover:bg-white/10"
+              className="rounded-xl px-4 py-2.5 text-sm font-semibold text-charcoal/65 transition hover:bg-charcoal/5 hover:text-charcoal disabled:opacity-45 dark:text-white/65 dark:hover:bg-white/10 dark:hover:text-white"
             >
               {editingId ? 'Cancel edit' : 'Clear form'}
             </button>

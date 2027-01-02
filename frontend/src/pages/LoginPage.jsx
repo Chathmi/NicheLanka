@@ -1,11 +1,11 @@
 import { useContext, useState } from 'react'
-import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { AuthContext } from '../context/authContext'
 
 const field = 'mt-1 w-full rounded-xl border border-charcoal/20 bg-white px-4 py-3 text-charcoal'
 
 export default function LoginPage() {
-  const { user, login, register, logout } = useContext(AuthContext)
+  const { user, login, register } = useContext(AuthContext)
   const navigate = useNavigate()
   const from = useLocation().state?.from?.pathname || '/'
   const [isNew, setIsNew] = useState(false)
@@ -34,14 +34,9 @@ export default function LoginPage() {
     </label>
   )
 
-  if (user)
-    return (
-      <main className="mx-auto max-w-md space-y-4 px-4 py-16 text-center">
-        <p>You are logged in as <strong>{user.name}</strong>.</p>
-        <Link to="/" className="block font-bold underline">Explore destinations</Link>
-        <button type="button" onClick={logout} className="rounded-xl border border-current px-5 py-3 font-bold">Log out</button>
-      </main>
-    )
+  if (user) {
+    return <Navigate to="/account" replace />
+  }
 
   return (
     <main className="mx-auto max-w-md px-4 py-16">
