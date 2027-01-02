@@ -80,6 +80,9 @@ export default function DiscoveryPage() {
               Authentic places vetted for safety, beauty, and local culture.
             </p>
           </div>
+          <Link to="/login" className="text-sm font-bold underline">
+            Account
+          </Link>
           <Link to="/favorites" className="text-sm font-bold underline">
             Saved places
           </Link>

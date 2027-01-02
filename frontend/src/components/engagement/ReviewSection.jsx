@@ -188,7 +188,7 @@ export default function ReviewSection({ attractionId, onChanged }) {
       ) : (
         !user && (
           <p className="rounded-2xl border border-charcoal/10 p-5 text-sm dark:border-white/10">
-            <Link to="/contributions" state={{ from: location }} className="font-bold text-emerald hover:underline">Log in</Link> to write a review.
+            <Link to="/login" state={{ from: location }} className="font-bold text-emerald hover:underline">Log in</Link> to write a review.
           </p>
         )
       )}
