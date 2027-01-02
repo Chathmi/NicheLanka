@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useContext, useEffect, useState } from 'react'
+import { AuthContext } from '../context/authContext'
 import ContributionIcon from '../components/contributions/ContributionIcons'
 import DestinationForm from '../components/contributions/DestinationForm'
 import MySubmissionsList from '../components/contributions/MySubmissionsList'
@@ -13,22 +14,18 @@ import {
   clearLocalDraft,
   createContribution,
   deleteContribution,
-  fetchCurrentUser,
   fetchMyContributions,
   getAuthToken,
   loadLocalDraft,
-  loginContributor,
   saveLocalDraft,
   submitContributionDraft,
   submitRevision,
   updateContribution,
 } from '../services/contributionApi'
-import { clearSession, saveSession, saveUser } from '../services/session'
 
 export default function ContributionsPage() {
+  const { user, login } = useContext(AuthContext)
   const [activeTab, setActiveTab] = useState('form')
-  const [user, setUser] = useState(null)
-  const [authLoading, setAuthLoading] = useState(() => Boolean(getAuthToken()))
   const [loginEmail, setLoginEmail] = useState('')
   const [loginPassword, setLoginPassword] = useState('')
   const [loginBusy, setLoginBusy] = useState(false)
@@ -58,7 +55,9 @@ export default function ContributionsPage() {
   const [submittingDraftId, setSubmittingDraftId] = useState(null)
 
   const [banner, setBanner] = useState(null)
-  const isRevision = submissions.some((item) => item.id === editingId && item.status === 'approved')
+  const visibleSubmissions = user ? submissions : []
+  const visibleSummary = user ? summary : null
+  const isRevision = visibleSubmissions.some((item) => item.id === editingId && item.status === 'approved')
 
   // Auto-save unsaved new-destination form inputs locally so refreshes don't lose work
   useEffect(() => {
@@ -102,31 +101,17 @@ export default function ContributionsPage() {
   }, [])
 
   useEffect(() => {
-    if (!getAuthToken()) return
-    const controller = new AbortController()
-    fetchCurrentUser(controller.signal)
-      .then((data) => {
-        saveUser(data.user)
-        setUser(data.user)
-        loadSubmissions()
-      })
-      .catch((error) => {
-        if (controller.signal.aborted) return // the page re-ran the effect; not a login failure
-        if (error.status !== 401 && error.status !== 403) return // server offline: keep the session
-        clearSession()
-        setUser(null)
-      })
-      .finally(() => setAuthLoading(false))
-    return () => controller.abort()
-  }, [loadSubmissions])
+    if (!user) return undefined
+    const timer = window.setTimeout(loadSubmissions, 0)
+    return () => window.clearTimeout(timer)
+  }, [user, loadSubmissions])
 
   const handleLogin = async (event) => {
     event.preventDefault()
     setBanner(null)
     setLoginBusy(true)
     try {
-      const data = await loginContributor({ email: loginEmail, password: loginPassword })
-      saveSession(data.token, data.user)
+      const loggedInUser = await login(loginEmail, loginPassword)
       // Move what was typed while signed out to this account, or restore this account's draft
       if (formValues.name || formValues.town || formValues.description) {
         saveLocalDraft(formValues)
@@ -135,28 +120,14 @@ export default function ContributionsPage() {
         if (saved) setFormValues({ ...INITIAL_FORM_VALUES, ...saved.values })
       }
       clearGuestDraft()
-      setUser(data.user)
       setLoginPassword('')
       setShowSignIn(false)
-      setBanner({ type: 'success', message: `Signed in as ${data.user.name}. You can now save drafts and submit destinations.` })
-      await loadSubmissions()
+      setBanner({ type: 'success', message: `Signed in as ${loggedInUser.name}. You can now save drafts and submit destinations.` })
     } catch (error) {
       setBanner({ type: 'error', message: error.message })
     } finally {
       setLoginBusy(false)
     }
-  }
-
-  const handleLogout = () => {
-    clearSession()
-    setUser(null)
-    setFormValues(INITIAL_FORM_VALUES)
-    setFormErrors({})
-    setAutoSavedLabel('')
-    setSubmissions([])
-    setSummary(null)
-    setEditingId(null)
-    setBanner({ type: 'info', message: 'You have signed out.' })
   }
 
   const handlePersist = async (status) => {
@@ -330,39 +301,11 @@ export default function ContributionsPage() {
             </p>
           </div>
 
-          <div className="rounded-2xl border border-white/15 bg-white/10 px-4 py-3 backdrop-blur-md">
-            {authLoading ? (
-              <p className="text-xs text-white/70">Checking session...</p>
-            ) : user ? (
-              <div className="flex items-center gap-3">
-                <div>
-                  <p className="text-xs font-medium text-white/65">Signed in as</p>
-                  <p className="text-sm font-bold text-white">{user.name}</p>
-                </div>
-                <button
-                  type="button"
-                  onClick={handleLogout}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-bold text-white transition hover:bg-white/20"
-                >
-                  <ContributionIcon name="logout" className="size-3.5" />
-                  Sign out
-                </button>
-              </div>
-            ) : (
-              <button
-                type="button"
-                onClick={() => setShowSignIn((prev) => !prev)}
-                className="text-xs font-bold text-sand underline-offset-4 hover:underline"
-              >
-                {showSignIn ? 'Hide sign-in form' : 'Sign in to save & submit'}
-              </button>
-            )}
-          </div>
         </div>
       </section>
 
       <main className="mx-auto max-w-7xl space-y-6 px-5 py-10 lg:px-8">
-        {/* Inline Sign-in Panel (temporary until shared auth page is merged) */}
+        {/* Inline sign-in panel for unauthenticated visitors */}
         {!user && showSignIn && (
           <form
             onSubmit={handleLogin}
@@ -459,7 +402,7 @@ export default function ContributionsPage() {
           >
             <ContributionIcon name="list" className="size-4" />
             My submissions
-            {submissions.length > 0 && (
+            {visibleSubmissions.length > 0 && (
               <span
                 className={`rounded-full px-2 py-0.5 text-xs font-bold ${
                   activeTab === 'submissions'
@@ -467,7 +410,7 @@ export default function ContributionsPage() {
                     : 'bg-charcoal/10 text-charcoal/70 dark:bg-white/15 dark:text-white/75'
                 }`}
               >
-                {submissions.length}
+                {visibleSubmissions.length}
               </span>
             )}
           </button>
@@ -509,8 +452,8 @@ export default function ContributionsPage() {
           </div>
         ) : (
           <MySubmissionsList
-            items={submissions}
-            summary={summary}
+            items={visibleSubmissions}
+            summary={visibleSummary}
             loading={listLoading}
             error={listError}
             deletingId={deletingId}

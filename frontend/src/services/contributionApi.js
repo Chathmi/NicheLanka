@@ -14,22 +14,6 @@ export function getAuthToken() {
   }
 }
 
-export function setAuthToken(token) {
-  try {
-    if (token) {
-      window.localStorage.setItem(TOKEN_KEY, token)
-    } else {
-      window.localStorage.removeItem(TOKEN_KEY)
-    }
-  } catch {
-    // Ignore storage access errors (e.g. private mode restrictions)
-  }
-}
-
-export function clearAuthToken() {
-  setAuthToken('')
-}
-
 export function loadLocalDraft() {
   try {
     const raw = window.localStorage.getItem(draftKey())
@@ -100,19 +84,6 @@ async function request(path, { method = 'GET', body, signal, auth = true } = {})
 
 export function fetchApprovedServices(signal) {
   return request('/api/contributions/services', { signal, auth: false })
-}
-
-export function loginContributor({ email, password }, signal) {
-  return request('/api/auth/login', {
-    method: 'POST',
-    body: { email, password },
-    signal,
-    auth: false,
-  })
-}
-
-export function fetchCurrentUser(signal) {
-  return request('/api/auth/me', { signal })
 }
 
 export function fetchMyContributions(params = {}, signal) {
