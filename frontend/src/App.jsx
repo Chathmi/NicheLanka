@@ -7,6 +7,7 @@ import ServicesPage from './pages/ServicesPage.jsx'
 import ContributionsPage from './pages/ContributionsPage.jsx'
 import FavoritesPage from './pages/FavoritesPage.jsx'
 import LoginPage from './pages/LoginPage.jsx'
+import AccountPage from './pages/AccountPage.jsx'
 import ContactPage from './pages/ContactPage.jsx'
 
 // Other members will add their own routes here too (home, login, reviews...).
@@ -23,6 +24,7 @@ export default function App() {
       <Route path="/services" element={<ServicesPage />} />
       <Route path="/favorites" element={<FavoritesPage />} />
       <Route path="/login" element={<LoginPage />} />
+      <Route path="/account" element={<AccountPage />} />
       <Route path="/contact" element={<ContactPage />} />
       <Route path="/admin" element={<AdminPage />} />
     </Routes>
