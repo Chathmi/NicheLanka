@@ -7,7 +7,6 @@ import {
   loginAdmin,
   saveAdminToken
 } from '../../services/adminApi'
-import { useTextScale } from '../../hooks/useTextScale'
 import UsersSection from './UsersSection'
 import ContributionsSection from './ContributionsSection'
 import AttractionsSection from './AttractionsSection'
@@ -29,7 +28,6 @@ export default function AdminPage() {
   const [activeSection, setActiveSection] = useState('contributions')
   const [status, setStatus] = useState(null)
   const [refreshKey, setRefreshKey] = useState(0)
-  const textScale = useTextScale()
 
   const showStatus = useCallback(function (message, type) {
     setStatus({ message: message, type: type })
@@ -107,50 +105,6 @@ export default function AdminPage() {
 
   return (
     <div id="admin-root">
-      <header className="topbar">
-        <div className="topbar-inner">
-          <div className="brand">
-            <span className="brand-mark" aria-hidden="true">N</span>
-            <span className="brand-name">NicheLanka</span>
-          </div>
-          <div className="topbar-right">
-            <span id="session-info" className={'topbar-tag' + (user ? '' : ' hidden')}>
-              {user ? 'Signed in as ' + user.name : ''}
-            </span>
-            <div className="text-size-control">
-              <button
-                id="text-decrease-button"
-                type="button"
-                className="text-size-button"
-                aria-label={'Decrease text size. Current size ' + textScale.label + '.'}
-                disabled={textScale.decreaseDisabled}
-                onClick={textScale.decrease}
-              >
-                A−
-              </button>
-              <button
-                id="text-increase-button"
-                type="button"
-                className="text-size-button"
-                aria-label={'Increase text size. Current size ' + textScale.label + '.'}
-                disabled={textScale.increaseDisabled}
-                onClick={textScale.increase}
-              >
-                A+
-              </button>
-            </div>
-            <button
-              id="sign-out-button"
-              type="button"
-              className={'sign-out-button' + (user ? '' : ' hidden')}
-              onClick={handleSignOut}
-            >
-              Sign out
-            </button>
-          </div>
-        </div>
-      </header>
-
       <div
         id="status-banner"
         className={'status-banner' + (status ? ' status-' + status.type : ' hidden')}
@@ -221,6 +175,15 @@ export default function AdminPage() {
               <span id="session-name" className="session-value">
                 {user ? user.name + ' (' + user.role + ')' : 'Demo'}
               </span>
+              {user && (
+                <button
+                  type="button"
+                  className="session-sign-out-button"
+                  onClick={handleSignOut}
+                >
+                  Sign out
+                </button>
+              )}
             </div>
           </div>
 
