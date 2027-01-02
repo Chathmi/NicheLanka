@@ -1,10 +1,12 @@
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useUserRole } from '../hooks/useUserRole'
 import AttractionCard from '../components/discovery/AttractionCard'
 import FilterPanel from '../components/discovery/FilterPanel'
 import Icon from '../components/discovery/Icon'
 import Pagination from '../components/discovery/Pagination'
+import Toast from '../components/engagement/Toast'
+import { useFavorites } from '../hooks/useFavorites'
 import { useAttractionSearch } from '../hooks/useAttractionSearch'
 
 // Hero image taken from the Figma prototype
@@ -23,6 +25,8 @@ export default function DiscoveryPage() {
   const resultsRef = useRef(null)
   const navigate = useNavigate()
   const role = useUserRole()
+  const { isSaved, toggle } = useFavorites()
+  const [toast, setToast] = useState('')
   const { items, pagination } = result
 
   const changePage = (p) => {
@@ -76,6 +80,9 @@ export default function DiscoveryPage() {
               Authentic places vetted for safety, beauty, and local culture.
             </p>
           </div>
+          <Link to="/favorites" className="text-sm font-bold underline">
+            Saved places
+          </Link>
           <Link to="/services" className="text-sm font-bold underline">
             Local services
           </Link>
@@ -129,7 +136,13 @@ export default function DiscoveryPage() {
           <>
             <div className="mt-8 grid gap-7 md:grid-cols-2 lg:grid-cols-3">
               {items.map((a) => (
-                <AttractionCard key={a._id} attraction={a} onOpen={() => navigate(`/attractions/${a._id}`)} />
+                <AttractionCard
+                  key={a._id}
+                  attraction={a}
+                  onOpen={() => navigate(`/attractions/${a._id}`)}
+                  saved={isSaved(a._id)}
+                  onSave={async () => setToast(await toggle(a._id))}
+                />
               ))}
             </div>
             <div className="mt-12">
@@ -138,6 +151,7 @@ export default function DiscoveryPage() {
           </>
         )}
       </section>
+      <Toast message={toast} onDone={() => setToast('')} />
     </div>
   )
 }
