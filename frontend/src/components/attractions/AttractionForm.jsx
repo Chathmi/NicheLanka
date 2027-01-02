@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { resolveAssetUrl } from '../../lib/assetUrl'
 import { uploadImage } from '../../services/uploadApi'
 
 const CATEGORIES = ['Nature', 'Cultural', 'Historical', 'Coastal & Beach', 'Community Experience', 'Adventure', 'Food & Crafts', 'Wellness & Eco', 'Local Service']
@@ -118,10 +119,11 @@ export default function AttractionForm({ initial, onSubmit, submitLabel = 'Save 
     }
   }
 
-  const input = 'mt-1 w-full rounded-lg border border-line bg-white px-3 py-2'
+  const input =
+    'mt-1 w-full rounded-lg border border-line bg-white px-3 py-2 dark:border-white/15 dark:bg-slate-800 dark:text-white'
   const fieldError = (name) =>
     errors[name] ? (
-      <p role="alert" className="mt-1 text-sm text-red-700">
+      <p role="alert" className="mt-1 text-sm text-red-700 dark:text-rose-300">
         {errors[name]}
       </p>
     ) : null
@@ -205,13 +207,13 @@ export default function AttractionForm({ initial, onSubmit, submitLabel = 'Save 
       <fieldset className="space-y-3">
         <legend className="font-display text-xl font-bold">Images</legend>
         {uploadError && (
-          <p role="alert" className="text-sm text-red-700">
+          <p role="alert" className="text-sm text-red-700 dark:text-rose-300">
             {uploadError}
           </p>
         )}
         {form.images.map((img, i) => (
           <div key={img.url} className="grid items-center gap-2 sm:grid-cols-[5rem_1fr_auto]">
-            <img src={img.url} alt="" className="h-16 w-20 rounded-lg object-cover" />
+            <img src={resolveAssetUrl(img.url)} alt="" className="h-16 w-20 rounded-lg object-cover" />
             <input aria-label={`Image ${i + 1} caption`} className={input} placeholder="Caption" value={img.caption} onChange={(e) => setRow('images', i, 'caption', e.target.value)} />
             <button type="button" onClick={() => removeRow('images', i)} className="rounded-lg px-3 py-2 text-sm underline">
               Remove
@@ -228,7 +230,7 @@ export default function AttractionForm({ initial, onSubmit, submitLabel = 'Save 
       <fieldset className="space-y-4">
         <legend className="font-display text-xl font-bold">Local guides and stays</legend>
         {form.localServices.map((s, i) => (
-          <div key={i} className="space-y-2 rounded-xl bg-white p-4 ring-1 ring-line">
+          <div key={i} className="space-y-2 rounded-xl bg-white p-4 ring-1 ring-line dark:bg-slate-900 dark:ring-white/10">
             <div className="grid gap-2 sm:grid-cols-[1fr_2fr]">
               <select aria-label="Service type" className={input} value={s.type} onChange={(e) => setRow('localServices', i, 'type', e.target.value)}>
                 {SERVICE_TYPES.map((t) => (
@@ -249,17 +251,17 @@ export default function AttractionForm({ initial, onSubmit, submitLabel = 'Save 
             </button>
           </div>
         ))}
-        <button type="button" onClick={() => addRow('localServices', { ...emptyService })} className="font-medium text-lagoon underline">
+        <button type="button" onClick={() => addRow('localServices', { ...emptyService })} className="font-medium text-lagoon underline dark:text-emerald-300">
           Add a guide or stay
         </button>
       </fieldset>
 
       {serverError && (
-        <p role="alert" className="rounded-lg bg-red-50 p-3 text-red-800 ring-1 ring-red-200">
+        <p role="alert" className="rounded-lg bg-red-50 p-3 text-red-800 ring-1 ring-red-200 dark:bg-rose-950/50 dark:text-rose-200 dark:ring-rose-400/30">
           {serverError}
         </p>
       )}
-      <button type="submit" disabled={saving || uploading} className="rounded-lg bg-lagoon px-6 py-3 font-semibold text-white hover:bg-lagoon-dark disabled:opacity-60">
+      <button type="submit" disabled={saving || uploading} className="rounded-lg bg-lagoon px-6 py-3 font-semibold text-white hover:bg-lagoon-dark disabled:opacity-60 dark:bg-emerald dark:hover:bg-emerald-dark">
         {saving ? 'Saving…' : submitLabel}
       </button>
     </form>

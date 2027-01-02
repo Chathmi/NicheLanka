@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { resolveAssetUrl } from '../lib/assetUrl'
 import { fetchApprovedServices } from '../services/contributionApi'
 
 export default function ServicesPage() {
@@ -40,7 +41,7 @@ export default function ServicesPage() {
         <ul className="grid gap-4 sm:grid-cols-2">
           {shown.map((s) => (
             <li key={s.id} className="space-y-2 rounded-2xl border border-charcoal/10 bg-white p-5 dark:border-white/10 dark:bg-slate-900">
-              {s.images[0] && <img src={s.images[0].url} alt={s.images[0].caption || s.name} className="h-40 w-full rounded-xl object-cover" />}
+              {s.images[0] && <img src={resolveAssetUrl(s.images[0].url)} alt={s.images[0].caption || s.name} className="h-40 w-full rounded-xl object-cover" />}
               <h2 className="text-lg font-bold">{s.name}</h2>
               <p className="text-xs font-bold uppercase">{s.town} · {s.category}</p>
               <p className="text-sm">{s.description}</p>

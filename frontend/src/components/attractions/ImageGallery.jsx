@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { resolveAssetUrl } from '../../lib/assetUrl'
 
 // Big image + clickable thumbnails. images = [{ url, caption }]
 export default function ImageGallery({ images = [], name }) {
@@ -16,7 +17,7 @@ export default function ImageGallery({ images = [], name }) {
   return (
     <figure>
       <img
-        src={current.url}
+        src={resolveAssetUrl(current.url)}
         alt={current.caption || name}
         className="h-72 w-full rounded-xl object-cover md:h-96"
       />
@@ -35,7 +36,7 @@ export default function ImageGallery({ images = [], name }) {
                 i === index ? 'ring-turmeric' : 'ring-transparent'
               }`}
             >
-              <img src={img.url} alt="" className="h-full w-full object-cover" />
+              <img src={resolveAssetUrl(img.url)} alt="" className="h-full w-full object-cover" />
             </button>
           ))}
         </div>

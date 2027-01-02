@@ -1,7 +1,9 @@
 import { useContext } from 'react'
-import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { AuthContext } from '../../context/authContext'
 import ContributionIcon from '../contributions/ContributionIcons'
+import TextSizeControl from './TextSizeControl'
+import ThemeToggle from './ThemeToggle'
 
 const NAV_ITEMS = [
   { to: '/', label: 'Discover', icon: 'map' },
@@ -14,10 +16,6 @@ const NAV_ITEMS = [
 
 const authButtonClass =
   'inline-flex items-center gap-1.5 rounded-xl border border-charcoal/15 px-3.5 py-2 text-xs font-bold text-charcoal transition'
-
-function getSignOutClass() {
-  return authButtonClass + ' hover:border-rose-400 hover:text-rose-600 dark:border-white/15 dark:text-white dark:hover:border-rose-400 dark:hover:text-rose-300'
-}
 
 function getSignInClass() {
   return authButtonClass + ' hover:border-emerald hover:text-emerald dark:border-white/15 dark:text-white dark:hover:border-emerald-300 dark:hover:text-emerald-300'
@@ -65,18 +63,8 @@ function getInitials(name) {
 }
 
 export default function Navbar() {
-  const { user, logout } = useContext(AuthContext)
+  const { user } = useContext(AuthContext)
   const location = useLocation()
-  const navigate = useNavigate()
-
-  function handleSignOut() {
-    let confirmed = window.confirm('Log out of your account?')
-    if (!confirmed) {
-      return
-    }
-    logout()
-    navigate('/')
-  }
 
   let visibleItems = []
   for (let i = 0; i < NAV_ITEMS.length; i++) {
@@ -96,12 +84,7 @@ export default function Navbar() {
     <header className="sticky top-0 z-40 border-b border-charcoal/10 bg-white/95 text-charcoal backdrop-blur dark:border-white/10 dark:bg-slate-950/95 dark:text-white">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-5 gap-y-3 px-5 py-3 lg:px-8">
         <div className="flex items-center gap-3">
-          {user ? (
-            <button type="button" onClick={handleSignOut} className={getSignOutClass()}>
-              <ContributionIcon name="logout" className="size-4" />
-              Sign out
-            </button>
-          ) : (
+          {!user && (
             <Link to="/login" className={getSignInClass()}>
               <ContributionIcon name="logout" className="size-4 rotate-180" />
               Sign in
@@ -140,14 +123,18 @@ export default function Navbar() {
           })}
         </nav>
 
-        <Link
-          to={user ? '/account' : '/login'}
-          aria-label={accountLabel}
-          title={accountLabel}
-          className="ml-auto grid size-10 shrink-0 place-items-center rounded-full bg-charcoal text-sm font-bold text-white transition hover:bg-emerald-dark dark:bg-emerald-dark dark:hover:bg-emerald lg:ml-0"
-        >
-          {user ? getInitials(user.name) : <ContributionIcon name="user" className="size-5" />}
-        </Link>
+        <div className="ml-auto flex items-center gap-2 lg:ml-0">
+          <TextSizeControl />
+          <ThemeToggle />
+          <Link
+            to={user ? '/account' : '/login'}
+            aria-label={accountLabel}
+            title={accountLabel}
+            className="grid size-10 shrink-0 place-items-center rounded-full bg-charcoal text-sm font-bold text-white transition hover:bg-emerald-dark dark:bg-emerald-dark dark:hover:bg-emerald"
+          >
+            {user ? getInitials(user.name) : <ContributionIcon name="user" className="size-5" />}
+          </Link>
+        </div>
       </div>
     </header>
   )

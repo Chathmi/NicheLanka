@@ -1,3 +1,4 @@
+import { resolveAssetUrl } from '../../lib/assetUrl'
 import Icon from './Icon'
 
 // `saved`, `onSave` and `onOpen` are optional so the favorites and details modules can plug in later.
@@ -14,7 +15,7 @@ export default function AttractionCard({ attraction, saved = false, onSave, onOp
         {image ? (
           <img
             className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
-            src={image}
+            src={resolveAssetUrl(image)}
             alt=""
             loading="lazy"
           />
