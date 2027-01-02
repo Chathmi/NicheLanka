@@ -1,4 +1,5 @@
 import { useMemo } from 'react'
+import { resolveAssetUrl } from '../../lib/assetUrl'
 import ContributionIcon from './ContributionIcons'
 import ImageLinksInput from './ImageLinksInput'
 import TagSelector from './TagSelector'
@@ -553,7 +554,7 @@ export default function DestinationForm({
           <div className="mt-5 overflow-hidden rounded-2xl border border-charcoal/10 bg-slate-50 dark:border-white/10 dark:bg-slate-800/60">
             <div className="relative h-40 bg-gradient-to-br from-forest to-charcoal">
               {coverPreview ? (
-                <img src={coverPreview} alt="Destination preview" className="h-full w-full object-cover" />
+                <img src={resolveAssetUrl(coverPreview)} alt="Destination preview" className="h-full w-full object-cover" />
               ) : (
                 <div className="flex h-full flex-col items-center justify-center gap-1.5 text-white/55">
                   <ContributionIcon name="compass" className="size-8" />

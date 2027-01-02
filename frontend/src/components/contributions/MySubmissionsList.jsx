@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { resolveAssetUrl } from '../../lib/assetUrl'
 import ContributionIcon from './ContributionIcons'
 import SubmissionDetailModal from './SubmissionDetailModal'
 import SubmissionSummaryCards from './SubmissionSummaryCards'
@@ -246,7 +247,7 @@ export default function MySubmissionsList({
                 <div className="flex flex-col gap-5 sm:flex-row">
                   <div className="h-32 w-full shrink-0 overflow-hidden rounded-2xl bg-gradient-to-br from-forest to-charcoal sm:h-32 sm:w-44">
                     {cover ? (
-                      <img src={cover} alt={payload.name || 'Suggested place'} className="h-full w-full object-cover" />
+                      <img src={resolveAssetUrl(cover)} alt={payload.name || 'Suggested place'} className="h-full w-full object-cover" />
                     ) : (
                       <div className="flex h-full items-center justify-center text-white/50">
                         <ContributionIcon name="image" className="size-7" />

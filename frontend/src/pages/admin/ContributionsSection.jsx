@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { resolveAssetUrl } from '../../lib/assetUrl'
 import { listContributions, reviewRevision, updateContribution } from '../../services/adminApi'
 import { CONTRIBUTION_STATUSES, buildStatusClass, getPayloadValue } from './helpers'
 
@@ -27,8 +28,8 @@ function SubmissionDetails({ payload }) {
         <p key={label}><strong>{label}:</strong> {value}</p>
       ))}
       {(payload.images || []).map((image) => (
-        <a key={image.url} href={image.url} target="_blank" rel="noreferrer">
-          <img src={image.url} alt={image.caption || 'Submitted photo'} width="96" />
+        <a key={image.url} href={resolveAssetUrl(image.url)} target="_blank" rel="noreferrer">
+          <img src={resolveAssetUrl(image.url)} alt={image.caption || 'Submitted photo'} width="96" />
         </a>
       ))}
     </details>

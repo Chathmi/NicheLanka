@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import ContributionIcon from './ContributionIcons'
+import { resolveAssetUrl } from '../../lib/assetUrl'
 import { uploadImage } from '../../services/uploadApi'
 
 const MAX_IMAGES = 8
@@ -71,7 +72,7 @@ export default function ImageLinksInput({ images = [], onChange, error }) {
             >
               <div className="size-16 shrink-0 overflow-hidden rounded-xl bg-charcoal/10">
                 <img
-                  src={image.url}
+                  src={resolveAssetUrl(image.url)}
                   alt={image.caption || `Preview ${idx + 1}`}
                   className="h-full w-full object-cover"
                   loading="lazy"

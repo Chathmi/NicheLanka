@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import { resolveAssetUrl } from '../../lib/assetUrl'
 
 // Reusable card. The discovery page (another member) can import this too.
 // Props: attraction = one item from GET /api/attractions
@@ -13,7 +14,7 @@ export default function AttractionCard({ attraction }) {
       className="group flex flex-col overflow-hidden rounded-xl bg-white ring-1 ring-line transition hover:ring-lagoon"
     >
       {cover ? (
-        <img src={cover.url} alt={cover.caption || name} loading="lazy" className="h-44 w-full object-cover" />
+        <img src={resolveAssetUrl(cover.url)} alt={cover.caption || name} loading="lazy" className="h-44 w-full object-cover" />
       ) : (
         <div className="flex h-44 items-center justify-center bg-lagoon font-display text-5xl font-extrabold text-white/80">
           {name.charAt(0)}

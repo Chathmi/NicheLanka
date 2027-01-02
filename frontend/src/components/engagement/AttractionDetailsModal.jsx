@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { resolveAssetUrl } from '../../lib/assetUrl'
 import Icon from '../discovery/Icon'
 import ReviewSection from './ReviewSection'
 import { StarRating } from './StarRating'
@@ -30,7 +31,7 @@ export default function AttractionDetailsModal({ attraction, saved, onSave, onCl
     >
       <div className="my-6 w-full max-w-3xl overflow-hidden rounded-3xl bg-white text-charcoal shadow-2xl dark:bg-slate-900 dark:text-white">
         <div className="relative aspect-[16/8] min-h-64 overflow-hidden bg-gradient-to-br from-forest to-emerald">
-          {images[0]?.url && <img className="h-full w-full object-cover" src={images[0].url} alt="" />}
+          {images[0]?.url && <img className="h-full w-full object-cover" src={resolveAssetUrl(images[0].url)} alt="" />}
           <div className="absolute inset-0 bg-gradient-to-t from-charcoal via-charcoal/20 to-transparent" />
           <button ref={closeRef} type="button" onClick={onClose} aria-label="Close destination details" className="absolute right-4 top-4 grid size-10 place-items-center rounded-full bg-charcoal/65 text-white hover:bg-rose-500">
             <Icon name="x" />

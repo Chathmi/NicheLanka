@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { resolveAssetUrl } from '../../lib/assetUrl'
 import ContributionIcon from './ContributionIcons'
 import SubmissionTimeline from './SubmissionTimeline'
 import { STATUS_META } from './contributionConstants'
@@ -55,7 +56,7 @@ export default function SubmissionDetailModal({
         {/* Header media */}
         <div className="relative h-44 bg-gradient-to-br from-forest to-charcoal">
           {cover ? (
-            <img src={cover} alt={payload.name || 'Submission cover'} className="h-full w-full object-cover" />
+            <img src={resolveAssetUrl(cover)} alt={payload.name || 'Submission cover'} className="h-full w-full object-cover" />
           ) : (
             <div className="flex h-full items-center justify-center text-white/45">
               <ContributionIcon name="compass" className="size-10" />
@@ -193,7 +194,7 @@ export default function SubmissionDetailModal({
                 {payload.images.map((img, idx) => (
                   <div key={`${img.url}-${idx}`} className="overflow-hidden rounded-xl bg-charcoal/10">
                     <img
-                      src={img.url}
+                      src={resolveAssetUrl(img.url)}
                       alt={img.caption || `Photo ${idx + 1}`}
                       className="h-20 w-full object-cover"
                     />

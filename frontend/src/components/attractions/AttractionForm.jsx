@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { resolveAssetUrl } from '../../lib/assetUrl'
 import { uploadImage } from '../../services/uploadApi'
 
 const CATEGORIES = ['Nature', 'Cultural', 'Historical', 'Coastal & Beach', 'Community Experience', 'Adventure', 'Food & Crafts', 'Wellness & Eco', 'Local Service']
@@ -212,7 +213,7 @@ export default function AttractionForm({ initial, onSubmit, submitLabel = 'Save 
         )}
         {form.images.map((img, i) => (
           <div key={img.url} className="grid items-center gap-2 sm:grid-cols-[5rem_1fr_auto]">
-            <img src={img.url} alt="" className="h-16 w-20 rounded-lg object-cover" />
+            <img src={resolveAssetUrl(img.url)} alt="" className="h-16 w-20 rounded-lg object-cover" />
             <input aria-label={`Image ${i + 1} caption`} className={input} placeholder="Caption" value={img.caption} onChange={(e) => setRow('images', i, 'caption', e.target.value)} />
             <button type="button" onClick={() => removeRow('images', i)} className="rounded-lg px-3 py-2 text-sm underline">
               Remove

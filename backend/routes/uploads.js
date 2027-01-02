@@ -2,8 +2,11 @@ const crypto = require('crypto');
 const fs = require('fs/promises');
 const path = require('path');
 const express = require('express');
+const cloudinary = require('cloudinary').v2;
 const { requireAuth } = require('../middleware/auth');
 const { UPLOAD_DIR } = require('../utils/uploadPaths');
+
+cloudinary.config({ secure: true });
 
 const router = express.Router();
 const MAX_SIZE = '5mb';
@@ -20,6 +23,32 @@ function detectExtension(buf) {
   return null;
 }
 
+function uploadToCloudinary(buffer) {
+  return new Promise(function (resolve, reject) {
+    const stream = cloudinary.uploader.upload_stream(
+      { folder: 'nichelanka', resource_type: 'image' },
+      function (error, result) {
+        if (error) {
+          reject(error);
+          return;
+        }
+        resolve(result.secure_url);
+      }
+    );
+    stream.end(buffer);
+  });
+}
+
+async function saveImage(buffer, ext) {
+  if (process.env.CLOUDINARY_URL) {
+    return uploadToCloudinary(buffer);
+  }
+  const name = `${crypto.randomUUID()}.${ext}`;
+  await fs.mkdir(UPLOAD_DIR, { recursive: true });
+  await fs.writeFile(path.join(UPLOAD_DIR, name), buffer);
+  return `/uploads/${name}`;
+}
+
 const readImage = express.raw({ type: ['image/jpeg', 'image/png', 'image/webp'], limit: MAX_SIZE });
 
 // POST /api/uploads   (logged in)  body: the image file itself
@@ -32,10 +61,9 @@ router.post('/', requireAuth, (req, res) => {
     const ext = Buffer.isBuffer(req.body) ? detectExtension(req.body) : null;
     if (!ext) return fail(res, 400, 'VALIDATION_ERROR', 'Choose a JPG, PNG or WebP image.');
     try {
-      const name = `${crypto.randomUUID()}.${ext}`;
-      await fs.mkdir(UPLOAD_DIR, { recursive: true });
-      await fs.writeFile(path.join(UPLOAD_DIR, name), req.body);
-      res.status(201).json({ success: true, data: { url: `/uploads/${name}` } });
+      const url = await saveImage(req.body, ext);
+      res.status(201);
+      res.json({ success: true, data: { url: url } });
     } catch (e) {
       console.error('upload error:', e.message);
       fail(res, 500, 'SERVER_ERROR', 'Could not save the image.');
